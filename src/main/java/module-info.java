@@ -4,4 +4,7 @@ module com.mycompany.jogotlp2 {
 
     opens com.mycompany.jogotlp2 to javafx.fxml;
     exports com.mycompany.jogotlp2;
+    
+    opens com.mycompany.jogotlp2.Controller to javafx.fxml;
+    exports com.mycompany.jogotlp2.Controller;
 }
