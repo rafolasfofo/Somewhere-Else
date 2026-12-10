@@ -27,9 +27,10 @@ public class App extends Application {
         scene.getRoot().requestFocus();
     }
 
-    public static void setRoot(String fxml) throws IOException {
-        scene.setRoot(loadFXML(fxml));
-    }
+  public static void setRoot(String fxml) throws IOException {
+    scene.setRoot(loadFXML(fxml));
+    scene.getRoot().requestFocus();
+}
 
     private static Parent loadFXML(String fxml) throws IOException {
         FXMLLoader loader = new FXMLLoader(
@@ -42,4 +43,6 @@ public class App extends Application {
     public static void main(String[] args) {
         launch(args);
     }
+    
+ 
 }

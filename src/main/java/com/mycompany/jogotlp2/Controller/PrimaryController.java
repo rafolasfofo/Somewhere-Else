@@ -20,7 +20,8 @@ import javafx.scene.paint.Stop;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.TextAlignment;
-
+import com.mycompany.jogotlp2.App;
+import java.io.IOException;
 import java.util.Random;
 
 public class PrimaryController {
@@ -43,7 +44,13 @@ public class PrimaryController {
     private double[] tamanho = new double[QUANTIDADE_PARTICULAS];
     private double[] opacidade = new double[QUANTIDADE_PARTICULAS];
 
-    @FXML
+    @FXML private void abrirVila() {
+    try {
+        App.setRoot("vila");
+    } catch (IOException e) {
+        mostrarAviso("Novo Jogo", "Não foi possível abrir a vila: " + e.getMessage());
+    }
+}
     public void initialize() {
 
         var recurso = getClass().getResource("/images/menu-bg.png");
@@ -90,9 +97,7 @@ public class PrimaryController {
 
         continuar.definirDesativado(true);
 
-        novoJogo.setAction(() ->
-            mostrarAviso("Novo Jogo", "Aqui começará sua aventura!")
-        );
+        novoJogo.setAction(this::abrirVila);
 
         continuar.setAction(() ->
             mostrarAviso("Continuar",
@@ -158,6 +163,12 @@ public class PrimaryController {
 
         iniciarAnimacaoNeblina();
 
+        root.sceneProperty().addListener((obs, cenaAnterior, cenaAtual) -> {
+    if (cenaAtual == null) {
+        animacaoNeblina.stop();
+    }
+});
+        
         root.requestFocus();
     }
 

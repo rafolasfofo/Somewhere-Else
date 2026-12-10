@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<StackPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml/1"
+           fx:id="vila"
+           fx:controller="com.mycompany.jogotlp2.Controller.VilaController">
+    <ImageView fitWidth="${vila.width}" fitHeight="${vila.height}" smooth="false">
+        <image>
+            <Image url="@/images/vila.png"/>
+        </image>
+    </ImageView>
+
+    <Region mouseTransparent="true"
+            style="-fx-background-color: linear-gradient(to bottom, transparent 25%, rgba(12, 9, 25, 0.94) 100%);"/>
+
+    <VBox StackPane.alignment="BOTTOM_LEFT" maxWidth="570" maxHeight="-Infinity"
+          spacing="14"
+          style="-fx-background-color: rgba(20, 16, 37, 0.96); -fx-border-color: #8873a8; -fx-padding: 28;">
+        <StackPane.margin>
+            <Insets left="48" right="48" bottom="48"/>
+        </StackPane.margin>
+
+        <Label text="DIA 1"
+               style="-fx-text-fill: #f2cd8d; -fx-font-family: Monospaced; -fx-font-weight: bold;"/>
+        <Label text="A chegada à vila"
+               style="-fx-text-fill: #fff0d6; -fx-font-family: Georgia; -fx-font-size: 36;"/>
+        <Label wrapText="true"
+               text="Depois de horas de viagem, você chega à vila ao anoitecer. Uma moradora aponta para a estrada coberta de neblina: acho que oque você está procurando está por ali, todos estão avisados sobre sua chegada."
+               style="-fx-text-fill: #e3d8f1; -fx-font-size: 17;"/>
+
+        <HBox spacing="12">
+            <padding>
+                <Insets top="8"/>
+            </padding>
+            <Button text="Voltar ao menu" onAction="#voltarAoMenu"
+                    style="-fx-base: #5f4779; -fx-text-fill: #fff0d6; -fx-font-weight: bold; -fx-padding: 10 16;"/>
+            <Button text="Ir até a casa" disable="true"
+                    style="-fx-base: #433954; -fx-text-fill: #fff0d6; -fx-padding: 10 16;"/>
+        </HBox>
+    </VBox>
+</StackPane>
