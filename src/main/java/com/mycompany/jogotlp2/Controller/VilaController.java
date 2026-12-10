@@ -26,6 +26,10 @@ public class VilaController {
     private static final double ALCANCE_CONVERSA = 30;
     private static final double MORADOR_X = 567;
     private static final double MORADOR_Y = 397;
+    private static final double QUADRO_X = 561;
+    private static final double QUADRO_Y = 331;
+    private static final double GUIA_X = 609;
+    private static final double GUIA_Y = 312;
     private static final String SAUDACAO =
         "Então você é o novo explorador? Faz algum tempo que ninguém chega por estas terras… "
         + "Procure o responsável pelas expedições antes de sair da vila.";
@@ -55,6 +59,7 @@ public class VilaController {
     @FXML private VBox dialogo;
     @FXML private Label fala;
     @FXML private Button perguntaLocal;
+        @FXML private ExpedicoesController expedicoesController;
 
     private Image paisagem;
     private double jogadorX = 520;
@@ -95,14 +100,37 @@ public class VilaController {
         });
     }
 
-    private void pressionar(KeyEvent evento) {
+        private void pressionar(KeyEvent evento) {
         KeyCode tecla = evento.getCode();
-        if (movimento.contains(tecla)) {
+
+        if (expedicoesController.isAberto()) {
+            if (tecla == KeyCode.ESCAPE) {
+                expedicoesController.voltar();
+                evento.consume();
+            }
+            return;
+        }
+
+        if (tecla == KeyCode.E && !dialogo.isVisible()) {
+            switch (alvoProximo()) {
+                case "quadro":
+                    teclas.clear();
+                    expedicoesController.abrirQuadro();
+                    break;
+                case "guia":
+                    teclas.clear();
+                    expedicoesController.abrirGuia();
+                    break;
+                case "morador":
+                    abrirDialogo();
+                    break;
+                default:
+                    return;
+            }
+        } else if (movimento.contains(tecla)) {
             if (!dialogo.isVisible()) {
                 teclas.add(tecla);
             }
-        } else if (tecla == KeyCode.E && !dialogo.isVisible() && pertoDoMorador()) {
-            abrirDialogo();
         } else if (dialogo.isVisible()) {
             switch (tecla) {
                 case DIGIT1:
@@ -122,6 +150,7 @@ public class VilaController {
         } else {
             return;
         }
+
         evento.consume();
     }
 
@@ -152,22 +181,43 @@ public class VilaController {
             }
         }
 
-        convite.setVisible(pertoDoMorador() && !dialogo.isVisible());
+                String alvo = alvoProximo();
+        convite.setText(alvo.equals("quadro") ? "E · Consultar quadro de expedições"
+            : alvo.equals("guia") ? "E · Conversar com a guia"
+            : "E · Conversar com o morador");
+        convite.setVisible(!alvo.isEmpty() && !dialogo.isVisible() && !expedicoesController.isAberto());
     }
 
     private int eixo(KeyCode letra, KeyCode seta) {
         return teclas.contains(letra) || teclas.contains(seta) ? 1 : 0;
     }
 
-    private boolean podeAndar(double x, double y) {
+        private boolean podeAndar(double x, double y) {
         return estrada.contains(x, y)
             && estrada.contains(x - RAIO, y) && estrada.contains(x + RAIO, y)
             && estrada.contains(x, y - RAIO) && estrada.contains(x, y + RAIO)
-            && Math.hypot(x - MORADOR_X, y - MORADOR_Y) >= RAIO * 2;
+            && distancia(x, y, MORADOR_X, MORADOR_Y) >= RAIO * 2
+            && distancia(x, y, GUIA_X, GUIA_Y) >= RAIO * 2
+            && distancia(x, y, QUADRO_X, QUADRO_Y) >= RAIO * 2;
     }
 
-    private boolean pertoDoMorador() {
-        return Math.hypot(jogadorX - MORADOR_X, jogadorY - MORADOR_Y) <= ALCANCE_CONVERSA;
+    private static double distancia(double x, double y, double alvoX, double alvoY) {
+        return Math.hypot(x - alvoX, y - alvoY);
+    }
+
+    private String alvoProximo() {
+        double quadro = distancia(jogadorX, jogadorY, QUADRO_X, QUADRO_Y);
+        double guia = distancia(jogadorX, jogadorY, GUIA_X, GUIA_Y);
+        double morador = distancia(jogadorX, jogadorY, MORADOR_X, MORADOR_Y);
+        double maisPerto = Math.min(quadro, Math.min(guia, morador));
+
+        if (maisPerto > ALCANCE_CONVERSA) {
+            return "";
+        }
+        if (maisPerto == quadro) {
+            return "quadro";
+        }
+        return maisPerto == guia ? "guia" : "morador";
     }
 
     private void desenharMapa(long agora) {
@@ -188,7 +238,9 @@ public class VilaController {
         pincel.translate(520 * (1 - zoom), 426 * (1 - zoom));
         pincel.scale(zoom, zoom);
         pincel.drawImage(paisagem, 0, 0, LARGURA, ALTURA);
-
+        desenharQuadro(pincel);
+        desenharPessoa(pincel, GUIA_X, GUIA_Y, Color.web("#437d71"), Color.web("#332536"), 0);
+        
         if (jogadorY < MORADOR_Y) {
             desenharJogador(pincel, agora);
         }
@@ -205,6 +257,16 @@ public class VilaController {
         }
 
         pincel.restore();
+    }
+    
+        private void desenharQuadro(GraphicsContext pincel) {
+        pincel.setFill(Color.web("#4c2c27"));
+        pincel.fillRect(QUADRO_X - 9, QUADRO_Y - 17, 3, 17);
+        pincel.fillRect(QUADRO_X + 6, QUADRO_Y - 17, 3, 17);
+        pincel.fillRect(QUADRO_X - 11, QUADRO_Y - 22, 22, 14);
+        pincel.setFill(Color.web("#ead4a5"));
+        pincel.fillRect(QUADRO_X - 7, QUADRO_Y - 19, 6, 8);
+        pincel.fillRect(QUADRO_X + 1, QUADRO_Y - 19, 6, 7);
     }
 
     private void desenharJogador(GraphicsContext pincel, long agora) {
@@ -238,10 +300,10 @@ public class VilaController {
         perguntaLocal.requestFocus();
     }
 
-    @FXML
+       @FXML
     private void responderLocal() {
-        fala.setText("Siga a estrada até a taverna. O responsável pelas expedições costuma "
-            + "se reunir com os exploradores por lá.");
+        fala.setText("Siga a estrada até a primeira curva. A guia fica perto do quadro de expedições, "
+            + "onde você pode consultar os trabalhos da vila.");
     }
 
     @FXML
@@ -256,8 +318,12 @@ public class VilaController {
         vila.requestFocus();
     }
 
+    
+    
     @FXML
     private void voltarAoMenu() throws IOException {
         App.setRoot("primary");
     }
+    
+   
 }

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.*?>
+
+<StackPane xmlns="http://javafx.com/javafx"
+           xmlns:fx="http://javafx.com/fxml/1"
+           fx:id="expedicoes"
+           fx:controller="com.mycompany.jogotlp2.Controller.ExpedicoesController"
+           visible="false"
+           style="-fx-background-color: rgba(10, 8, 21, 0.88);">
+
+    <VBox maxWidth="660" maxHeight="-Infinity" spacing="14"
+          style="-fx-background-color: #211932; -fx-border-color: #a78ab8; -fx-padding: 24; -fx-base: #57436d;">
+
+        <Label fx:id="titulo" wrapText="true"
+               style="-fx-font-family: Georgia; -fx-font-size: 30px; -fx-text-fill: #f5d497;"/>
+
+        <StackPane fx:id="paisagem" managed="${paisagem.visible}" prefHeight="135">
+            <StackPane style="-fx-background-color: linear-gradient(to bottom, #375757, #152827);">
+                <Polygon points="0,95,27,20,40,55,65,0,96,95,116,42,142,95"
+                         fill="#142e30" StackPane.alignment="BOTTOM_LEFT"/>
+                <Polygon points="0,95,21,35,38,65,68,0,104,95,124,40,147,95"
+                         fill="#142e30" StackPane.alignment="BOTTOM_RIGHT"/>
+                <Polygon points="0,55,125,0,147,0,77,55"
+                         fill="#9e9676" StackPane.alignment="BOTTOM_CENTER"/>
+            </StackPane>
+            <StackPane style="-fx-background-color: linear-gradient(to bottom, #5e657a, #272938);">
+                <Polygon points="0,95,0,32,20,32,20,0,45,0,45,72,75,72,75,35,104,35,104,95"
+                         fill="#323044" StackPane.alignment="BOTTOM_LEFT"/>
+                <Polygon points="0,95,0,71,18,71,18,23,58,0,99,23,99,95"
+                         fill="#302e43" StackPane.alignment="BOTTOM_RIGHT"/>
+                <Polygon points="0,31,64,0,120,0,174,31"
+                         fill="#767485" StackPane.alignment="BOTTOM_CENTER"/>
+            </StackPane>
+        </StackPane>
+
+        <Label fx:id="texto" wrapText="true"
+               style="-fx-font-size: 16px; -fx-text-fill: #ffffff;"/>
+
+        <VBox fx:id="escolhas" managed="${escolhas.visible}" spacing="8">
+            <Button text="A floresta silenciosa · 30 moedas e 1 material"
+                    onAction="#escolherFloresta"/>
+            <Button text="Ruínas esquecidas · 45 moedas e 1 artefato"
+                    onAction="#escolherRuinas"/>
+        </VBox>
+
+        <VBox fx:id="equipamento" managed="${equipamento.visible}" spacing="8">
+            <Label text="Equipamentos da vila"
+                   style="-fx-text-fill: #f5d497; -fx-font-weight: bold;"/>
+            <CheckBox fx:id="lanterna" text="Levar lanterna"
+                      style="-fx-text-fill: #ffffff;"/>
+            <CheckBox fx:id="corda" text="Levar corda"
+                      style="-fx-text-fill: #ffffff;"/>
+        </VBox>
+
+        <Label fx:id="inventario" wrapText="true"
+               style="-fx-text-fill: #dac8e4;"/>
+
+        <HBox spacing="10">
+            <Button fx:id="acao" managed="${acao.visible}" onAction="#avancar"/>
+            <Button fx:id="retorno" onAction="#voltar"/>
+        </HBox>
+    </VBox>
+</StackPane>
