@@ -1,50 +1,77 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
+<?import javafx.scene.canvas.Canvas?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
-<?import javafx.scene.image.Image?>
-<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
 <StackPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml/1"
            fx:id="vila"
-           fx:controller="com.mycompany.jogotlp2.Controller.VilaController">
-    <ImageView fitWidth="${vila.width}" fitHeight="${vila.height}" smooth="false">
-        <image>
-            <Image url="@/images/vila.png"/>
-        </image>
-    </ImageView>
+           fx:controller="com.mycompany.jogotlp2.Controller.VilaController"
+           focusTraversable="true"
+           style="-fx-background-color: #100e1c;">
 
-    <Region mouseTransparent="true"
-            style="-fx-background-color: linear-gradient(to bottom, transparent 25%, rgba(12, 9, 25, 0.94) 100%);"/>
+    <Canvas fx:id="mapa" managed="false" mouseTransparent="true"/>
 
-    <VBox StackPane.alignment="BOTTOM_LEFT" maxWidth="570" maxHeight="-Infinity"
-          spacing="14"
-          style="-fx-background-color: rgba(20, 16, 37, 0.96); -fx-border-color: #8873a8; -fx-padding: 28;">
+    <Button text="Voltar ao menu" onAction="#voltarAoMenu"
+            StackPane.alignment="TOP_LEFT"
+            style="-fx-base: #49385f; -fx-text-fill: #fff0d6; -fx-padding: 7 11;">
         <StackPane.margin>
-            <Insets left="48" right="48" bottom="48"/>
+            <Insets top="20" left="20"/>
+        </StackPane.margin>
+    </Button>
+
+    <VBox fx:id="chegada" StackPane.alignment="TOP_CENTER"
+          mouseTransparent="true" alignment="CENTER"
+          maxWidth="440" maxHeight="-Infinity" spacing="4"
+          style="-fx-background-color: rgba(24, 19, 40, 0.96); -fx-border-color: #8d76aa; -fx-padding: 16 20;">
+        <StackPane.margin>
+            <Insets top="34"/>
         </StackPane.margin>
 
-        <Label text="DIA 1"
-               style="-fx-text-fill: #f2cd8d; -fx-font-family: Monospaced; -fx-font-weight: bold;"/>
-        <Label text="A chegada à vila"
-               style="-fx-text-fill: #fff0d6; -fx-font-family: Georgia; -fx-font-size: 36;"/>
-        <Label wrapText="true"
-               text="Depois de horas de viagem, você chega à vila ao anoitecer. Uma moradora aponta para a estrada coberta de neblina: acho que oque você está procurando está por ali, todos estão avisados sobre sua chegada."
-               style="-fx-text-fill: #e3d8f1; -fx-font-size: 17;"/>
+        <Label text="Eldervale"
+               style="-fx-font-family: Georgia; -fx-font-size: 32px; -fx-text-fill: #f5d497;"/>
+        <Label text="Você chegou à vila de Eldervale."
+               style="-fx-font-size: 15px; -fx-text-fill: #f1e7f4;"/>
+    </VBox>
 
-        <HBox spacing="12">
-            <padding>
-                <Insets top="8"/>
-            </padding>
-            <Button text="Voltar ao menu" onAction="#voltarAoMenu"
-                    style="-fx-base: #5f4779; -fx-text-fill: #fff0d6; -fx-font-weight: bold; -fx-padding: 10 16;"/>
-            <Button text="Ir até a casa" disable="true"
-                    style="-fx-base: #433954; -fx-text-fill: #fff0d6; -fx-padding: 10 16;"/>
+    <VBox StackPane.alignment="BOTTOM_CENTER" mouseTransparent="true"
+          alignment="CENTER" maxHeight="-Infinity" spacing="8">
+        <StackPane.margin>
+            <Insets bottom="18"/>
+        </StackPane.margin>
+
+        <Label fx:id="convite" text="E · Conversar com o morador" visible="false"
+               style="-fx-background-color: #181328; -fx-text-fill: #f1e7f4; -fx-padding: 6 12;"/>
+        <Label text="WASD ou setas · Andar"
+               style="-fx-background-color: #181328; -fx-text-fill: #f1e7f4; -fx-padding: 6 12;"/>
+    </VBox>
+
+    <VBox fx:id="dialogo" StackPane.alignment="BOTTOM_CENTER" visible="false"
+          maxWidth="640" maxHeight="-Infinity" spacing="12"
+          style="-fx-background-color: rgba(24, 19, 40, 0.96); -fx-border-color: #8d76aa; -fx-padding: 16 20;">
+        <StackPane.margin>
+            <Insets bottom="66"/>
+        </StackPane.margin>
+
+        <Label text="Morador desconhecido"
+               style="-fx-font-family: Georgia; -fx-font-size: 24px; -fx-text-fill: #f5d497;"/>
+        <Label fx:id="fala" wrapText="true"
+               style="-fx-font-size: 15px; -fx-text-fill: #f1e7f4;"/>
+
+        <HBox spacing="8">
+            <Button fx:id="perguntaLocal" text="1 · Onde posso encontrá-lo?"
+                    onAction="#responderLocal"
+                    style="-fx-base: #49385f; -fx-text-fill: #fff0d6; -fx-padding: 7 11;"/>
+            <Button text="2 · O que aconteceu nesta região?"
+                    onAction="#responderHistoria"
+                    style="-fx-base: #49385f; -fx-text-fill: #fff0d6; -fx-padding: 7 11;"/>
         </HBox>
+
+        <Button text="Encerrar conversa (Esc)" onAction="#fecharDialogo"
+                style="-fx-base: #49385f; -fx-text-fill: #fff0d6; -fx-padding: 7 11;"/>
     </VBox>
 </StackPane>
