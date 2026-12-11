@@ -74,4 +74,7 @@
         <Button text="Encerrar conversa (Esc)" onAction="#fecharDialogo"
                 style="-fx-base: #49385f; -fx-text-fill: #fff0d6; -fx-padding: 7 11;"/>
     </VBox>
+       
+    <fx:include fx:id="expedicoes" source="expedicoes.fxml"/>
+
 </StackPane>

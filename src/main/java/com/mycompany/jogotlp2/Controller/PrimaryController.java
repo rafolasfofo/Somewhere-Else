@@ -48,8 +48,27 @@ public class PrimaryController {
     try {
         App.setRoot("vila");
     } catch (IOException e) {
-        mostrarAviso("Novo Jogo", "Não foi possível abrir a vila: " + e.getMessage());
+       e.printStackTrace();
+       Throwable causa = e;
+while (causa.getCause() != null) {
+    causa = causa.getCause();
+}
+var detalhes = new javafx.scene.control.TextArea(
+    causa.toString() + "\n\n" + e.getMessage()
+);
+detalhes.setEditable(false);
+detalhes.setWrapText(true);
+detalhes.setPrefSize(700, 240);
+
+var aviso = new javafx.scene.control.Alert(
+    javafx.scene.control.Alert.AlertType.ERROR
+);
+aviso.setTitle("Erro ao abrir a vila");
+aviso.setHeaderText(null);
+aviso.getDialogPane().setContent(detalhes);
+aviso.showAndWait();
     }
+    
 }
     public void initialize() {
 
