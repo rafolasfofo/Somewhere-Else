@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.canvas.Canvas?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<StackPane xmlns="http://javafx.com/javafx"
+           xmlns:fx="http://javafx.com/fxml/1"
+           fx:id="fazenda"
+           fx:controller="com.mycompany.jogotlp2.Controller.FazendaController"
+           focusTraversable="true"
+           style="-fx-background-color: #100e1c;">
+
+    <Canvas fx:id="mapa"
+            managed="false"
+            mouseTransparent="true"/>
+
+    <Button text="Voltar à vila"
+            onAction="#voltarVila"
+            StackPane.alignment="TOP_LEFT"
+            style="-fx-base: #49385f;
+                   -fx-text-fill: #fff0d6;
+                   -fx-padding: 7 11;">
+
+        <StackPane.margin>
+            <Insets top="20" left="20"/>
+        </StackPane.margin>
+
+    </Button>
+
+    <VBox alignment="CENTER"
+          StackPane.alignment="TOP_CENTER"
+          mouseTransparent="true"
+          maxWidth="440"
+          maxHeight="-Infinity"
+          spacing="4"
+          style="-fx-background-color: rgba(24,19,40,0.96);
+                 -fx-border-color: #8d76aa;
+                 -fx-padding: 16 20;">
+
+        <StackPane.margin>
+            <Insets top="34"/>
+        </StackPane.margin>
+
+        <Label text="Fazenda Herdada"
+               style="-fx-font-family: Georgia;
+                      -fx-font-size: 32px;
+                      -fx-text-fill: #f5d497;"/>
+
+        <Label text="O tempo não foi gentil com este lugar..."
+               style="-fx-font-size: 15px;
+                      -fx-text-fill: #f1e7f4;"/>
+
+    </VBox>
+<!-- AVISO DE INTERAÇÃO -->
+
+<Label fx:id="avisoInteracao"
+       visible="false"
+       mouseTransparent="true"
+       StackPane.alignment="BOTTOM_CENTER"
+       style="-fx-background-color: #181328;
+              -fx-border-color: #8d76aa;
+              -fx-text-fill: #f5d497;
+              -fx-font-size: 16px;
+              -fx-padding: 10 20;">
+
+    <StackPane.margin>
+        <Insets bottom="25"/>
+    </StackPane.margin>
+
+</Label>
+
+<!-- JANELA DE INTERAÇÃO -->
+
+<StackPane fx:id="painelInteracao"
+           visible="false"
+           style="-fx-background-color: rgba(0,0,0,0.55);">
+
+    <VBox alignment="CENTER"
+          spacing="20"
+          maxWidth="480"
+          maxHeight="-Infinity"
+          style="-fx-background-color: #181328;
+                 -fx-border-color: #8d76aa;
+                 -fx-border-width: 2;
+                 -fx-padding: 30;">
+
+        <Label fx:id="tituloInteracao"
+               text="Local"
+               style="-fx-font-family: Georgia;
+                      -fx-font-size: 28px;
+                      -fx-text-fill: #f5d497;"/>
+
+        <Label fx:id="descricaoInteracao"
+               text="Descrição"
+               wrapText="true"
+               textAlignment="CENTER"
+               maxWidth="400"
+               style="-fx-font-size: 16px;
+                      -fx-text-fill: #f1e7f4;"/>
+
+        <Button text="Fechar (ESC)"
+                onAction="#fecharInteracao"
+                style="-fx-base: #49385f;
+                       -fx-text-fill: #fff0d6;
+                       -fx-font-size: 15px;
+                       -fx-padding: 8 20;"/>
+
+    </VBox>
+
+</StackPane>
+</StackPane>

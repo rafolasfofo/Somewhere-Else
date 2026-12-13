@@ -1,6 +1,7 @@
 
 package com.mycompany.jogotlp2.Controller;
 
+import com.mycompany.jogotlp2.Model.Inventario;
 import javafx.animation.AnimationTimer;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
@@ -46,6 +47,9 @@ public class PrimaryController {
 
     @FXML private void abrirVila() {
     try {
+
+        Inventario.novoJogo();
+
         App.setRoot("vila");
     } catch (IOException e) {
        e.printStackTrace();

@@ -1,5 +1,6 @@
 package com.mycompany.jogotlp2.Controller;
 
+import com.mycompany.jogotlp2.Model.Inventario;
 import java.util.concurrent.ThreadLocalRandom;
 import javafx.animation.FadeTransition;
 import javafx.fxml.FXML;
@@ -47,7 +48,6 @@ public class ExpedicoesController {
     private Etapa etapa;
     private Missao missao;
     private FadeTransition transicao;
-    private int moedas, materiais, artefatos;
     private boolean caminhoEncerrado;
     private boolean neblina;
 
@@ -126,12 +126,22 @@ public class ExpedicoesController {
             return;
         }
 
-        moedas += missao.moedas;
-        if (missao == Missao.FLORESTA) {
-            materiais++;
-        } else {
-            artefatos++;
-        }
+        // RECOMPENSA COMPARTILHADA
+
+if (missao == Missao.FLORESTA) {
+
+    Inventario.recompensar(
+            missao.moedas,
+            Inventario.Item.MATERIAL
+    );
+
+} else {
+
+    Inventario.recompensar(
+            missao.moedas,
+            Inventario.Item.ARTEFATO
+    );
+}
         mostrar(Etapa.CONCLUSAO, "Missão concluída",
             missao.conclusao + "\nVocê recebeu " + missao.recompensa + ".", "");
     }
@@ -154,8 +164,7 @@ public class ExpedicoesController {
         etapa = nova;
         titulo.setText(cabecalho);
         texto.setText(descricao);
-        inventario.setText("Inventário · " + moedas + " moedas · " + materiais
-            + " material(is) · " + artefatos + " artefato(s)");
+        inventario.setText(Inventario.resumo());
         escolhas.setVisible(nova == Etapa.QUADRO);
         equipamento.setVisible(nova == Etapa.PREPARACAO);
         paisagem.setVisible(nova == Etapa.CHEGADA || nova == Etapa.EXPLORACAO);
