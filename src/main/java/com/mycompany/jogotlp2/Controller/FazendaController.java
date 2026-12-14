@@ -1,5 +1,8 @@
 package com.mycompany.jogotlp2.Controller;
 
+import com.mycompany.jogotlp2.Model.Fazenda.Estrutura;
+import javafx.scene.control.Button;
+import com.mycompany.jogotlp2.Model.Fazenda;
 import com.mycompany.jogotlp2.Model.Inventario;
 import com.mycompany.jogotlp2.App;
 import java.io.IOException;
@@ -21,6 +24,12 @@ public class FazendaController {
     private StackPane fazenda;
 
     @FXML
+private Label estadoFazenda;
+
+@FXML
+private Label progressoFazenda;
+    
+    @FXML
     private Canvas mapa;
     
     // SISTEMA DE INTERAÇÃO
@@ -36,6 +45,16 @@ private Label tituloInteracao;
 
 @FXML
 private Label descricaoInteracao;
+
+@FXML
+private Button botaoAcao;
+
+@FXML
+private Label mensagemResultado;
+
+// LOCAL QUE ESTÁ SENDO GERENCIADO
+
+private char localInteracao = ' ';
 
 private static final double ALCANCE_INTERACAO = 35;
 
@@ -59,21 +78,19 @@ private boolean ePressionado = false;
     // P = Plantação
     // W = Poço
     // F = Cerca
+    // M = Mato alto
+// G = Galhos
+// R = Rocha
+// T = Tronco
 
-    private final String[] terreno = {
-        "####################",
-        "#..##...........##.#",
-        "#..CCC.......OOO...#",
-        "#..CCC.......OOO...#",
-        "#...============...#",
-        "#..PPP....=..W.....#",
-        "#..PPP....====..#..#",
-        "#.........=..BBB...#",
-        "#..FF.FF..=..BBB...#",
-        "#..F...F..=====....#",
-        "#..FFFFF..=.....##.#",
-        "##########=#########"
-    };
+   // MAPA COMPARTILHADO DA FAZENDA
+
+private final String[] terreno = Fazenda.getTerreno();
+
+// POSIÇÃO DO OBJETO INTERATIVO
+
+private int linhaAlvo = -1;
+private int colunaAlvo = -1;
 
     private final int larguraMapa = terreno[0].length() * TILE;
     private final int alturaMapa = terreno.length * TILE;
@@ -116,6 +133,8 @@ desenharMapa(agora);
 
     @FXML
     private void initialize() {
+        
+         atualizarProgressoFazenda();
 
         mapa.widthProperty().bind(fazenda.widthProperty());
         mapa.heightProperty().bind(fazenda.heightProperty());
@@ -375,26 +394,44 @@ if (tecla == KeyCode.I) {
                     case 'F':
                         desenharCerca(g, x, y);
                         break;
+                        
+                        case 'M':
+    desenharMato(g, x, y);
+    break;
+
+case 'G':
+    desenharGalhos(g, x, y);
+    break;
+
+case 'R':
+    desenharRocha(g, x, y);
+    break;
+
+case 'T':
+    desenharTronco(g, x, y);
+    break;
                 }
             }
         }
 
         // Construções
 
-        desenharConstrucao(
-                g, 120, 80,
-                "#79513b", "#493342", "Casa"
-        );
+       // CONSTRUÇÕES DINÂMICAS
 
-        desenharConstrucao(
-                g, 520, 80,
-                "#73604b", "#37434d", "Oficina"
-        );
+desenharConstrucao(
+        g, 120, 80,
+        Estrutura.CASA
+);
 
-        desenharConstrucao(
-                g, 520, 280,
-                "#93483b", "#493543", "Celeiro"
-        );
+desenharConstrucao(
+        g, 520, 80,
+        Estrutura.OFICINA
+);
+
+desenharConstrucao(
+        g, 520, 280,
+        Estrutura.CELEIRO
+);
 
         desenharJogador(g, agora);
 
@@ -470,84 +507,331 @@ if (tecla == KeyCode.I) {
 
     // CASA, OFICINA E CELEIRO
 
-    private void desenharConstrucao(
-            GraphicsContext g,
-            int x,
-            int y,
-            String parede,
-            String telhado,
-            String nome) {
+   // CONSTRUÇÕES DA FAZENDA
 
-        // Sombra
+private void desenharConstrucao(
+        GraphicsContext g,
+        int x,
+        int y,
+        Estrutura estrutura) {
 
-        g.setFill(Color.rgb(15, 20, 22, 0.45));
-        g.fillRect(x + 4, y + 5, 120, 80);
+    boolean restaurada =
+            Fazenda.estaRestaurada(estrutura);
 
-        // Paredes
+    String parede = "#79513b";
+    String telhado = "#493342";
 
-        g.setFill(Color.web(parede));
-        g.fillRect(x + 5, y + 30, 110, 50);
+    // CORES DAS CONSTRUÇÕES
 
-        // Tábuas de madeira
+    switch (estrutura) {
 
-        g.setFill(Color.rgb(30, 20, 20, 0.25));
+        case CASA:
 
-        for (int i = 10; i < 115; i += 10) {
+            parede = restaurada
+                    ? "#b98250"
+                    : "#79513b";
 
-            g.fillRect(x + i, y + 30, 2, 50);
+            telhado = restaurada
+                    ? "#913f36"
+                    : "#493342";
+
+            break;
+
+        case OFICINA:
+
+            parede = restaurada
+                    ? "#a68157"
+                    : "#73604b";
+
+            telhado = restaurada
+                    ? "#416780"
+                    : "#37434d";
+
+            break;
+
+        case CELEIRO:
+
+            parede = restaurada
+                    ? "#bc4938"
+                    : "#93483b";
+
+            telhado = restaurada
+                    ? "#525675"
+                    : "#493543";
+
+            break;
+
+        default:
+            break;
+    }
+
+    g.save();
+
+    // SOMBRA
+
+    g.setFill(Color.rgb(15, 20, 22, 0.45));
+    g.fillRect(x + 4, y + 5, 120, 80);
+
+    // PAREDES
+
+    g.setFill(Color.web(parede));
+    g.fillRect(x + 5, y + 30, 110, 50);
+
+    // TÁBUAS
+
+    g.setFill(Color.rgb(30, 20, 20, 0.25));
+
+    for (int i = 10; i < 115; i += 10) {
+
+        g.fillRect(x + i, y + 30, 2, 50);
+    }
+
+    // FUNDAÇÃO
+
+    g.setFill(Color.web(
+            restaurada ? "#877461" : "#493c36"
+    ));
+
+    g.fillRect(x + 5, y + 75, 110, 5);
+
+    // TELHADO
+
+    g.setFill(Color.web(telhado));
+
+    g.fillRect(x, y + 15, 120, 25);
+    g.fillRect(x + 10, y + 7, 100, 12);
+    g.fillRect(x + 20, y, 80, 10);
+
+    // DETALHES DO TELHADO
+
+    g.setFill(Color.rgb(255, 255, 255, 0.13));
+
+    g.fillRect(x + 20, y + 2, 80, 3);
+    g.fillRect(x + 10, y + 10, 100, 3);
+    g.fillRect(x, y + 19, 120, 3);
+
+    g.setFill(Color.rgb(0, 0, 0, 0.20));
+    g.fillRect(x, y + 36, 120, 4);
+
+    // PORTA
+
+    g.setFill(Color.web("#302323"));
+    g.fillRect(x + 47, y + 48, 26, 32);
+
+    g.setFill(Color.web(
+            restaurada ? "#915e37" : "#624431"
+    ));
+
+    g.fillRect(x + 50, y + 51, 20, 29);
+
+    g.setFill(Color.web("#4d3325"));
+    g.fillRect(x + 59, y + 51, 2, 29);
+
+    // MAÇANETA
+
+    g.setFill(Color.web("#e5bd6b"));
+    g.fillRect(x + 65, y + 65, 3, 3);
+
+    // JANELAS
+
+    for (int janela : new int[]{15, 85}) {
+
+        g.setFill(Color.web("#332938"));
+        g.fillRect(x + janela, y + 48, 20, 18);
+
+        g.setFill(Color.web(
+                restaurada ? "#ffd77a" : "#786651"
+        ));
+
+        g.fillRect(x + janela + 3, y + 51, 14, 12);
+
+        g.setFill(Color.web("#382c28"));
+
+        g.fillRect(x + janela + 9, y + 48, 2, 18);
+        g.fillRect(x + janela, y + 56, 20, 2);
+
+        if (restaurada) {
+
+            // BRILHO DAS JANELAS
+
+            g.setFill(Color.rgb(255, 210, 100, 0.16));
+
+            g.fillRect(
+                    x + janela - 3,
+                    y + 45,
+                    26, 24
+            );
         }
+    }
 
-        // Telhado
+    // ESTADO DA CONSTRUÇÃO
 
-        g.setFill(Color.web(telhado));
-        g.fillRect(x, y + 15, 120, 25);
-        g.fillRect(x + 10, y + 7, 100, 12);
-        g.fillRect(x + 20, y, 80, 10);
+    if (!restaurada) {
 
-        // Detalhes do telhado
-
-        g.setFill(Color.rgb(255, 255, 255, 0.10));
-        g.fillRect(x + 10, y + 8, 100, 3);
-        g.fillRect(x, y + 20, 120, 3);
-
-        // Porta
-
-        g.setFill(Color.web("#302323"));
-        g.fillRect(x + 47, y + 48, 26, 32);
-
-        g.setFill(Color.web("#624431"));
-        g.fillRect(x + 50, y + 51, 20, 29);
-
-        g.setFill(Color.web("#d8ae60"));
-        g.fillRect(x + 65, y + 65, 3, 3);
-
-        // Janelas
-
-        for (int janela : new int[]{15, 85}) {
-
-            g.setFill(Color.web("#332938"));
-            g.fillRect(x + janela, y + 48, 20, 18);
-
-            g.setFill(Color.web("#786651"));
-            g.fillRect(x + janela + 3, y + 51, 14, 12);
-
-            g.setFill(Color.web("#382c28"));
-            g.fillRect(x + janela + 9, y + 48, 2, 18);
-            g.fillRect(x + janela, y + 56, 20, 2);
-        }
-
-        // Vegetação sobre a construção abandonada
+        // VEGETAÇÃO ABANDONADA
 
         g.setFill(Color.web("#304c32"));
+
         g.fillRect(x + 4, y + 15, 13, 20);
         g.fillRect(x + 9, y + 30, 5, 19);
         g.fillRect(x + 95, y + 9, 10, 16);
 
-        // Nome
+        g.setFill(Color.web("#456337"));
 
-        g.setFill(Color.web("#f5d497"));
-        g.fillText(nome, x + 38, y + 32);
+        g.fillRect(x + 6, y + 20, 5, 6);
+        g.fillRect(x + 98, y + 20, 5, 8);
+
+        // TÁBUAS DANIFICADAS
+
+        g.setFill(Color.web("#473327"));
+
+        g.fillRect(x + 13, y + 69, 18, 3);
+        g.fillRect(x + 89, y + 70, 15, 3);
+
+    } else {
+
+        // ACABAMENTO RENOVADO
+
+        g.setFill(Color.web("#d4ad76"));
+
+        g.fillRect(x + 5, y + 40, 4, 35);
+        g.fillRect(x + 111, y + 40, 4, 35);
+
+        g.fillRect(x + 5, y + 40, 110, 3);
+
+        // DEGRAU DA PORTA
+
+        g.setFill(Color.web("#998677"));
+
+        g.fillRect(x + 43, y + 77, 34, 4);
+
+        // DETALHES EXCLUSIVOS
+
+        desenharDetalhesEstrutura(
+                g, x, y, estrutura
+        );
     }
+
+    // NOME DA CONSTRUÇÃO
+
+    g.setFill(Color.web("#fff0be"));
+
+    g.setTextAlign(
+            javafx.scene.text.TextAlignment.CENTER
+    );
+
+    g.fillText(
+            estrutura.getNome(),
+            x + 60,
+            y + 32
+    );
+
+    g.restore();
+}
+
+// DETALHES DAS CONSTRUÇÕES RESTAURADAS
+
+private void desenharDetalhesEstrutura(
+        GraphicsContext g,
+        int x,
+        int y,
+        Estrutura estrutura) {
+
+    switch (estrutura) {
+
+        case CASA:
+
+            // CHAMINÉ
+
+            g.setFill(Color.web("#65463b"));
+            g.fillRect(x + 89, y - 6, 10, 20);
+
+            g.setFill(Color.web("#987466"));
+            g.fillRect(x + 87, y - 8, 14, 5);
+
+            // FLORES NAS JANELAS
+
+            for (int janela : new int[]{15, 85}) {
+
+                g.setFill(Color.web("#784326"));
+                g.fillRect(x + janela, y + 66, 20, 5);
+
+                g.setFill(Color.web("#48733b"));
+
+                g.fillRect(
+                        x + janela + 2,
+                        y + 63,
+                        16, 4
+                );
+
+                g.setFill(Color.web("#e88c97"));
+
+                g.fillRect(x + janela + 3, y + 61, 4, 4);
+                g.fillRect(x + janela + 12, y + 61, 4, 4);
+            }
+
+            break;
+
+        case OFICINA:
+
+            // PLACA DA OFICINA
+
+            g.setFill(Color.web("#513b2d"));
+            g.fillRect(x + 48, y + 41, 24, 7);
+
+            // DETALHES METÁLICOS
+
+            g.setFill(Color.web("#b8b7ac"));
+
+            g.fillRect(x + 50, y + 43, 4, 3);
+            g.fillRect(x + 66, y + 43, 4, 3);
+
+            // CAIXOTE DE MATERIAIS
+
+            g.setFill(Color.web("#694528"));
+            g.fillRect(x + 91, y + 66, 16, 12);
+
+            g.setFill(Color.web("#bb8959"));
+            g.fillRect(x + 93, y + 68, 12, 8);
+
+            g.setFill(Color.web("#694528"));
+            g.fillRect(x + 98, y + 68, 2, 8);
+
+            break;
+
+        case CELEIRO:
+
+            // ACABAMENTO BRANCO
+
+            g.setFill(Color.web("#e6d6b5"));
+
+            g.fillRect(x + 44, y + 46, 3, 32);
+            g.fillRect(x + 73, y + 46, 3, 32);
+            g.fillRect(x + 44, y + 46, 32, 3);
+
+            // PORTA CRUZADA
+
+            g.setStroke(Color.web("#e6d6b5"));
+            g.setLineWidth(2);
+
+            g.strokeLine(
+                    x + 49, y + 51,
+                    x + 71, y + 76
+            );
+
+            g.strokeLine(
+                    x + 71, y + 51,
+                    x + 49, y + 76
+            );
+
+            g.setLineWidth(1);
+
+            break;
+
+        default:
+            break;
+    }
+}
 
     // PLANTAÇÃO ABANDONADA
 
@@ -596,24 +880,227 @@ if (tecla == KeyCode.I) {
 
     // CERCAS
 
-    private void desenharCerca(GraphicsContext g, int x, int y) {
+  // CERCADO DINÂMICO
 
-        g.setFill(Color.web("#523b29"));
+private void desenharCerca(
+        GraphicsContext g,
+        int x,
+        int y) {
 
-        g.fillRect(x, y + 10, 40, 5);
-        g.fillRect(x, y + 25, 40, 5);
+    boolean restaurada = Fazenda.estaRestaurada(
+            Estrutura.CERCADO
+    );
 
-        g.setFill(Color.web("#8a6341"));
+    int coluna = x / TILE;
+    int linha = y / TILE;
 
-        g.fillRect(x + 3, y + 5, 6, 30);
-        g.fillRect(x + 31, y + 5, 6, 30);
+    String madeira = restaurada
+            ? "#ac7541"
+            : "#65442c";
 
-        g.setFill(Color.web("#ad8456"));
+    String detalhe = restaurada
+            ? "#ddb174"
+            : "#896343";
 
-        g.fillRect(x + 3, y + 5, 6, 3);
-        g.fillRect(x + 31, y + 5, 6, 3);
+    String sombra = restaurada
+            ? "#704326"
+            : "#493322";
+
+    // IDENTIFICAR CERCAS VIZINHAS
+
+    boolean esquerda = coluna > 0
+            && terreno[linha].charAt(coluna - 1) == 'F';
+
+    boolean direita = coluna < terreno[linha].length() - 1
+            && terreno[linha].charAt(coluna + 1) == 'F';
+
+    boolean cima = linha > 0
+            && terreno[linha - 1].charAt(coluna) == 'F';
+
+    boolean baixo = linha < terreno.length - 1
+            && terreno[linha + 1].charAt(coluna) == 'F';
+
+    // SOMBRA DO POSTE
+
+    g.setFill(Color.rgb(20, 25, 15, 0.35));
+    g.fillOval(x + 10, y + 27, 21, 9);
+
+    // TRAVESSAS HORIZONTAIS
+
+    g.setFill(Color.web(sombra));
+
+    if (esquerda) {
+
+        g.fillRect(x, y + 12, 20, 5);
+        g.fillRect(x, y + 24, 20, 5);
     }
 
+    if (direita) {
+
+        g.fillRect(x + 20, y + 12, 20, 5);
+        g.fillRect(x + 20, y + 24, 20, 5);
+    }
+
+    // TRAVESSAS VERTICAIS
+
+    if (cima) {
+
+        g.fillRect(x + 13, y, 5, 20);
+        g.fillRect(x + 23, y, 5, 20);
+    }
+
+    if (baixo) {
+
+        g.fillRect(x + 13, y + 20, 5, 20);
+        g.fillRect(x + 23, y + 20, 5, 20);
+    }
+
+    // POSTE CENTRAL
+
+    g.setFill(Color.web(madeira));
+    g.fillRect(x + 15, y + 6, 10, 28);
+
+    g.setFill(Color.web(detalhe));
+    g.fillRect(x + 15, y + 6, 10, 5);
+
+    g.setFill(Color.web(sombra));
+    g.fillRect(x + 22, y + 11, 3, 23);
+
+    if (!restaurada) {
+
+        // MATO AO REDOR DA CERCA VELHA
+
+        g.setFill(Color.web("#374f2f"));
+
+        g.fillRect(x + 8, y + 26, 3, 10);
+        g.fillRect(x + 12, y + 23, 3, 12);
+        g.fillRect(x + 26, y + 28, 3, 8);
+
+    } else {
+
+        // PREGOS DA CERCA RENOVADA
+
+        g.setFill(Color.web("#d3c9af"));
+
+        g.fillRect(x + 18, y + 14, 3, 3);
+        g.fillRect(x + 18, y + 26, 3, 3);
+    }
+}
+
+    // MATO ALTO
+
+private void desenharMato(GraphicsContext g, int x, int y) {
+
+    Random random = new Random(x * 71L + y * 37L);
+
+    g.setFill(Color.web("#2b442a"));
+    g.fillOval(x + 2, y + 23, 36, 14);
+
+    for (int i = 0; i < 14; i++) {
+
+        int px = x + 4 + random.nextInt(29);
+        int altura = 10 + random.nextInt(18);
+
+        g.setFill(Color.web("#304e29"));
+
+        g.fillRect(
+                px,
+                y + 34 - altura,
+                4,
+                altura
+        );
+
+        g.setFill(Color.web("#729348"));
+
+        g.fillRect(
+                px,
+                y + 34 - altura,
+                2,
+                altura - 4
+        );
+
+        g.fillRect(
+                px - 2,
+                y + 36 - altura,
+                3,
+                4
+        );
+    }
+}
+
+// GALHOS CAÍDOS
+
+private void desenharGalhos(GraphicsContext g, int x, int y) {
+
+    g.setFill(Color.web("#30452e"));
+    g.fillOval(x + 2, y + 24, 36, 10);
+
+    g.setStroke(Color.web("#483122"));
+    g.setLineWidth(5);
+
+    g.strokeLine(x + 6, y + 29, x + 33, y + 12);
+    g.strokeLine(x + 8, y + 13, x + 30, y + 30);
+
+    g.setStroke(Color.web("#9a7047"));
+    g.setLineWidth(2);
+
+    g.strokeLine(x + 6, y + 27, x + 33, y + 10);
+    g.strokeLine(x + 8, y + 11, x + 30, y + 28);
+
+    g.setLineWidth(1);
+}
+
+// ROCHAS
+
+private void desenharRocha(GraphicsContext g, int x, int y) {
+
+    g.setFill(Color.web("#293a2b"));
+    g.fillOval(x + 1, y + 24, 38, 13);
+
+    g.setFill(Color.web("#44454a"));
+    g.fillRect(x + 5, y + 15, 30, 19);
+    g.fillRect(x + 10, y + 8, 20, 10);
+
+    g.setFill(Color.web("#77787a"));
+    g.fillRect(x + 7, y + 14, 24, 14);
+    g.fillRect(x + 12, y + 8, 16, 10);
+
+    g.setFill(Color.web("#a3a39d"));
+    g.fillRect(x + 13, y + 9, 12, 4);
+    g.fillRect(x + 9, y + 15, 5, 7);
+
+    g.setFill(Color.web("#55565b"));
+    g.fillRect(x + 24, y + 19, 6, 8);
+}
+
+// TRONCOS CAÍDOS
+
+private void desenharTronco(GraphicsContext g, int x, int y) {
+
+    g.setFill(Color.web("#293c2a"));
+    g.fillOval(x + 1, y + 24, 38, 12);
+
+    g.setFill(Color.web("#493021"));
+    g.fillRect(x + 4, y + 12, 30, 19);
+
+    g.setFill(Color.web("#765033"));
+    g.fillRect(x + 4, y + 10, 29, 15);
+
+    g.setFill(Color.web("#9b7047"));
+    g.fillRect(x + 5, y + 12, 27, 4);
+
+    g.setFill(Color.web("#4a3020"));
+    g.fillOval(x + 24, y + 10, 14, 21);
+
+    g.setFill(Color.web("#c2925f"));
+    g.fillOval(x + 26, y + 12, 10, 17);
+
+    g.setFill(Color.web("#89603c"));
+    g.fillOval(x + 29, y + 16, 5, 9);
+}
+
+
+    
     // PERSONAGEM
 
     private void desenharJogador(
@@ -674,6 +1161,9 @@ private char localProximo() {
 
     double menorDistancia = ALCANCE_INTERACAO;
 
+    linhaAlvo = -1;
+    colunaAlvo = -1;
+
     for (int linha = 0; linha < terreno.length; linha++) {
 
         for (int coluna = 0;
@@ -682,14 +1172,12 @@ private char localProximo() {
 
             char bloco = terreno[linha].charAt(coluna);
 
-            if ("COBPWF".indexOf(bloco) == -1) {
+            if ("COBPWFMGRT".indexOf(bloco) == -1) {
                 continue;
             }
 
             double x = coluna * TILE;
             double y = linha * TILE;
-
-            // Ponto mais próximo dentro do bloco
 
             double pontoX = Math.max(
                     x,
@@ -709,7 +1197,11 @@ private char localProximo() {
             if (distancia < menorDistancia) {
 
                 menorDistancia = distancia;
+
                 maisProximo = bloco;
+
+                linhaAlvo = linha;
+                colunaAlvo = coluna;
             }
         }
     }
@@ -756,6 +1248,22 @@ private void atualizarAviso() {
         case 'F':
             mensagem = "E · Examinar o cercado";
             break;
+            
+            case 'M':
+    mensagem = "E · Limpar mato alto";
+    break;
+
+case 'G':
+    mensagem = "E · Recolher galhos (+1 material)";
+    break;
+
+case 'R':
+    mensagem = "E · Remover pedra (+2 materiais)";
+    break;
+
+case 'T':
+    mensagem = "E · Remover tronco (+3 materiais)";
+    break;
 
         default:
             avisoInteracao.setVisible(false);
@@ -771,108 +1279,59 @@ private void atualizarAviso() {
 private void abrirInteracao(char local) {
 
     teclas.clear();
+
     caminhando = false;
 
-    switch (local) {
+    limparAcoes();
 
-        case 'C':
+    localInteracao = local;
 
-            tituloInteracao.setText("Casa herdada");
+    // LIMPEZA E COLETA DE RECURSOS
 
-            descricaoInteracao.setText(
-                    "A madeira está desgastada e as janelas "
-                    + "estão cobertas de poeira.\n\n"
-                    + "Há móveis antigos e alguns pertences "
-                    + "que parecem ter sido deixados às pressas.\n\n"
-                    + "Talvez este lugar ainda possa voltar "
-                    + "a ser um lar."
-            );
+    if (Fazenda.ehObstaculo(local)) {
 
-            break;
+        int materiais = Fazenda.removerObstaculo(
+                linhaAlvo,
+                colunaAlvo
+        );
 
-        case 'P':
+        if (materiais >= 0) {
 
-            tituloInteracao.setText("Plantação abandonada");
+            avisoInteracao.setVisible(false);
 
-            descricaoInteracao.setText(
-                    "A terra está seca e tomada por ervas daninhas."
-                    + "\n\n"
-                    + "Apesar do abandono, o solo parece fértil."
-                    + "\n\n"
-                    + "Será necessário limpar o terreno antes "
-                    + "de plantar alguma coisa."
-            );
+            linhaAlvo = -1;
+            colunaAlvo = -1;
+        }
 
-            break;
+        return;
+    }
 
-        case 'W':
+    // INTERAÇÃO COM O POÇO
 
-            tituloInteracao.setText("Poço antigo");
+    if (local == 'W') {
 
-            descricaoInteracao.setText(
-                    "A corda está desgastada, mas o poço "
-                    + "ainda possui água.\n\n"
-                    + "Você observa o fundo por alguns instantes."
-                    + "\n\n"
-                    + "Algo parece se mover na escuridão..."
-            );
+        atualizarPoco();
 
-            break;
+    } else {
 
-        case 'B':
+        // INTERAÇÃO COM CONSTRUÇÕES
 
-            tituloInteracao.setText("Celeiro abandonado");
+        Estrutura estrutura = identificarEstrutura(local);
 
-            descricaoInteracao.setText(
-                    "O cheiro de madeira úmida domina o ambiente."
-                    + "\n\n"
-                    + "Existem algumas ferramentas enferrujadas "
-                    + "e sacos de ração vazios.\n\n"
-                    + "Com alguns reparos, será possível "
-                    + "criar animais novamente."
-            );
-
-            break;
-
-        case 'O':
-
-            tituloInteracao.setText("Oficina antiga");
-
-            descricaoInteracao.setText(
-                    "Uma bancada de trabalho ocupa o centro "
-                    + "da pequena construção.\n\n"
-                    + "Algumas ferramentas ainda parecem utilizáveis."
-                    + "\n\n"
-                    + "Existem símbolos estranhos gravados "
-                    + "na superfície da madeira."
-            );
-
-            break;
-
-        case 'F':
-
-            tituloInteracao.setText("Cercado");
-
-            descricaoInteracao.setText(
-                    "As cercas estão envelhecidas e algumas "
-                    + "tábuas precisam ser substituídas.\n\n"
-                    + "A vegetação cresceu livremente por anos."
-                    + "\n\n"
-                    + "Este espaço poderá abrigar animais "
-                    + "depois de restaurado."
-            );
-
-            break;
-
-        default:
+        if (estrutura == null) {
             return;
+        }
+
+        atualizarEstrutura(estrutura);
     }
 
     interacaoAberta = true;
 
     avisoInteracao.setVisible(false);
+
     painelInteracao.setVisible(true);
 }
+      
 
 // ABRIR INVENTÁRIO
 
@@ -882,6 +1341,8 @@ private void abrirInventario() {
 
     caminhando = false;
 
+    limparAcoes();
+
     interacaoAberta = true;
 
     avisoInteracao.setVisible(false);
@@ -889,12 +1350,387 @@ private void abrirInventario() {
     tituloInteracao.setText("Inventário");
 
     descricaoInteracao.setText(
-            Inventario.descricao()
-    );
+
+        Inventario.descricao()
+
+        + "\n\n-------------------------"
+
+        + "\n\nEstruturas restauradas"
+
+        + "\n"
+
+        + Fazenda.quantidadeRestauradas()
+
+        + " / "
+
+        + Estrutura.values().length
+);
 
     painelInteracao.setVisible(true);
 }
 
+// PREPARAR BOTÃO DE AÇÃO
+
+private void configurarAcao(String texto) {
+
+    botaoAcao.setText(texto);
+
+    botaoAcao.setVisible(true);
+    botaoAcao.setManaged(true);
+
+    botaoAcao.setDisable(false);
+}
+
+// LIMPAR AÇÕES ANTERIORES
+
+private void limparAcoes() {
+
+    localInteracao = ' ';
+
+    botaoAcao.setVisible(false);
+    botaoAcao.setManaged(false);
+    botaoAcao.setDisable(false);
+
+    mensagemResultado.setText("");
+    mensagemResultado.setVisible(false);
+    mensagemResultado.setManaged(false);
+}
+
+// MOSTRAR RESULTADO DA AÇÃO
+
+private void mostrarResultado(
+        String mensagem,
+        boolean sucesso) {
+
+    mensagemResultado.setText(mensagem);
+
+    mensagemResultado.setVisible(true);
+    mensagemResultado.setManaged(true);
+
+    if (sucesso) {
+
+        mensagemResultado.setStyle(
+                "-fx-font-size: 15px;"
+                + "-fx-text-fill: #a8da87;"
+        );
+
+    } else {
+
+        mensagemResultado.setStyle(
+                "-fx-font-size: 15px;"
+                + "-fx-text-fill: #e58d8d;"
+        );
+    }
+}
+
+// IDENTIFICAR ESTRUTURA
+
+private Estrutura identificarEstrutura(char local) {
+
+    switch (local) {
+
+        case 'C':
+            return Estrutura.CASA;
+
+        case 'P':
+            return Estrutura.PLANTACAO;
+
+        case 'F':
+            return Estrutura.CERCADO;
+
+        case 'O':
+            return Estrutura.OFICINA;
+
+        case 'B':
+            return Estrutura.CELEIRO;
+
+        default:
+            return null;
+    }
+}
+
+// DESCRIÇÃO DAS ESTRUTURAS ABANDONADAS
+
+private String descricaoAbandonada(Estrutura estrutura) {
+
+    switch (estrutura) {
+
+        case CASA:
+
+            return "A madeira está desgastada e as janelas "
+                    + "estão cobertas de poeira.\n"
+                    + "Este lugar ainda pode voltar a ser um lar.";
+
+        case PLANTACAO:
+
+            return "A terra está seca e tomada por ervas daninhas.\n"
+                    + "O terreno precisa ser preparado "
+                    + "antes do primeiro cultivo.";
+
+        case CERCADO:
+
+            return "As cercas estão envelhecidas e algumas "
+                    + "tábuas precisam ser substituídas.";
+
+        case OFICINA:
+
+            return "A bancada está danificada e as ferramentas "
+                    + "estão enferrujadas.\n"
+                    + "Ainda existem símbolos estranhos na madeira.";
+
+        case CELEIRO:
+
+            return "O celeiro precisa de reparos antes "
+                    + "de receber animais novamente.";
+
+        default:
+
+            return "";
+    }
+}
+
+// DESCRIÇÃO DAS ESTRUTURAS RESTAURADAS
+
+private String descricaoRestaurada(Estrutura estrutura) {
+
+    switch (estrutura) {
+
+        case CASA:
+
+            return "A casa voltou a ser um lugar acolhedor.\n\n"
+                    + "As janelas foram reparadas e os móveis "
+                    + "estão novamente organizados.";
+
+        case PLANTACAO:
+
+            return "O terreno está limpo e preparado.\n\n"
+                    + "A terra está pronta para receber sementes.";
+
+        case CERCADO:
+
+            return "As cercas foram reconstruídas.\n\n"
+                    + "O espaço está preparado para receber animais.";
+
+        case OFICINA:
+
+            return "A bancada foi recuperada.\n\n"
+                    + "As ferramentas estão organizadas "
+                    + "e prontas para utilização.";
+
+        case CELEIRO:
+
+            return "O celeiro foi restaurado.\n\n"
+                    + "Agora existe espaço adequado "
+                    + "para abrigar animais.";
+
+        default:
+
+            return "";
+    }
+}
+
+// INTERFACE DE RESTAURAÇÃO
+
+private void atualizarEstrutura(Estrutura estrutura) {
+
+    // ESTRUTURA JÁ RESTAURADA
+
+    if (Fazenda.estaRestaurada(estrutura)) {
+
+        tituloInteracao.setText(
+                estrutura.getNome() + " · Restaurada"
+        );
+
+        descricaoInteracao.setText(
+                descricaoRestaurada(estrutura)
+        );
+
+        botaoAcao.setVisible(false);
+        botaoAcao.setManaged(false);
+
+        return;
+    }
+
+    // ESTRUTURA ABANDONADA
+
+    tituloInteracao.setText(
+            estrutura.getNome() + " · Abandonada"
+    );
+
+    int materiais = Inventario.quantidade(
+            Inventario.Item.MATERIAL
+    );
+
+    int moedas = Inventario.quantidade(
+            Inventario.Item.MOEDA
+    );
+
+    String descricao = descricaoAbandonada(estrutura);
+
+    descricao += "\n\nRecursos necessários";
+
+    descricao += "\n\nMateriais: "
+            + materiais
+            + " / "
+            + estrutura.getMateriais();
+
+    if (estrutura.getMoedas() > 0) {
+
+        descricao += "\nMoedas: "
+                + moedas
+                + " / "
+                + estrutura.getMoedas();
+    }
+
+    descricaoInteracao.setText(descricao);
+
+    configurarAcao(
+            "Restaurar " + estrutura.getNome()
+    );
+
+    if (!Fazenda.podeRestaurar(estrutura)) {
+
+        botaoAcao.setDisable(true);
+
+        mostrarResultado(
+                "Recursos insuficientes.",
+                false
+        );
+    }
+}
+
+// EXECUTAR RESTAURAÇÃO
+
+private void restaurarEstrutura(Estrutura estrutura) {
+
+    if (Fazenda.estaRestaurada(estrutura)) {
+
+        mostrarResultado(
+                "Esta estrutura já foi restaurada.",
+                false
+        );
+
+        return;
+    }
+
+    if (Fazenda.restaurar(estrutura)) {
+
+        atualizarEstrutura(estrutura);
+         atualizarProgressoFazenda();
+
+        mostrarResultado(
+                "Restauração concluída com sucesso!",
+                true
+        );
+
+    } else {
+
+        mostrarResultado(
+                "Você não possui recursos suficientes.",
+                false
+        );
+    }
+}
+
+// INTERFACE DO POÇO
+
+private void atualizarPoco() {
+
+    tituloInteracao.setText("Poço antigo");
+
+    descricaoInteracao.setText(
+
+            "Apesar dos anos de abandono, "
+            + "o poço ainda possui água limpa."
+            + "\n\n"
+            + "A água poderá ser utilizada "
+            + "para irrigar a plantação."
+            + "\n\n"
+            + "Água no balde"
+            + "\n"
+            + Fazenda.getAgua()
+            + " / "
+            + Fazenda.getCapacidadeBalde()
+    );
+
+    configurarAcao("Coletar água");
+
+    if (Fazenda.baldeCheio()) {
+
+        botaoAcao.setText("Balde cheio");
+        botaoAcao.setDisable(true);
+    }
+}
+
+// COLETAR ÁGUA DO POÇO
+
+private void coletarAgua() {
+
+    if (Fazenda.coletarAgua()) {
+
+        atualizarPoco();
+
+        if (Fazenda.baldeCheio()) {
+
+            mostrarResultado(
+                    "Você encheu o balde!",
+                    true
+            );
+
+        } else {
+
+            mostrarResultado(
+                    "+1 unidade de água",
+                    true
+            );
+        }
+
+    } else {
+
+        mostrarResultado(
+                "Seu balde já está cheio.",
+                false
+        );
+    }
+}
+
+// EXECUTAR AÇÃO DA ESTRUTURA
+
+@FXML
+private void executarAcao() {
+
+    switch (localInteracao) {
+
+        // POÇO
+
+        case 'W':
+
+            coletarAgua();
+            break;
+
+        // CONSTRUÇÕES DA FAZENDA
+
+        case 'C':
+        case 'P':
+        case 'F':
+        case 'O':
+        case 'B':
+
+            Estrutura estrutura =
+                    identificarEstrutura(localInteracao);
+
+            if (estrutura != null) {
+
+                restaurarEstrutura(estrutura);
+            }
+
+            break;
+
+        default:
+
+            break;
+    }
+}
 
 // FECHAR INTERAÇÃO
 
@@ -903,6 +1739,8 @@ private void fecharInteracao() {
 
     painelInteracao.setVisible(false);
 
+    limparAcoes();
+
     interacaoAberta = false;
 
     teclas.clear();
@@ -910,11 +1748,75 @@ private void fecharInteracao() {
     fazenda.requestFocus();
 }
 
-    // RETORNAR À VILA
+// ATUALIZAR PROGRESSO DA FAZENDA
 
-    @FXML
-    private void voltarVila() throws IOException {
+private void atualizarProgressoFazenda() {
 
-        App.setRoot("vila");
+    int quantidade = Fazenda.quantidadeRestauradas();
+
+    int total = Estrutura.values().length;
+
+    progressoFazenda.setText(
+            "Restauração: " + quantidade + " / " + total
+    );
+
+    switch (quantidade) {
+
+        case 0:
+
+            estadoFazenda.setText(
+                    "O tempo não foi gentil com este lugar..."
+            );
+
+            break;
+
+        case 1:
+
+            estadoFazenda.setText(
+                    "Os primeiros sinais de vida começam a surgir."
+            );
+
+            break;
+
+        case 2:
+
+            estadoFazenda.setText(
+                    "A propriedade começa a recuperar sua beleza."
+            );
+
+            break;
+
+        case 3:
+
+            estadoFazenda.setText(
+                    "O trabalho começa a dar frutos."
+            );
+
+            break;
+
+        case 4:
+
+            estadoFazenda.setText(
+                    "Falta pouco para recuperar este lugar."
+            );
+
+            break;
+
+        case 5:
+
+            estadoFazenda.setText(
+                    "A antiga fazenda voltou à vida."
+            );
+
+            break;
     }
+}
+
+// RETORNAR À VILA
+
+@FXML
+private void voltarVila() throws IOException {
+
+    App.setRoot("vila");
+}
 }

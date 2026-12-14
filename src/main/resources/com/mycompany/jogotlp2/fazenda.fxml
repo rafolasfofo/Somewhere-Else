@@ -39,10 +39,10 @@
           spacing="4"
           style="-fx-background-color: rgba(24,19,40,0.96);
                  -fx-border-color: #8d76aa;
-                 -fx-padding: 16 20;">
+                 -fx-padding: 8 20;">
 
         <StackPane.margin>
-            <Insets top="34"/>
+            <Insets top="8"/>
         </StackPane.margin>
 
         <Label text="Fazenda Herdada"
@@ -50,9 +50,17 @@
                       -fx-font-size: 32px;
                       -fx-text-fill: #f5d497;"/>
 
-        <Label text="O tempo não foi gentil com este lugar..."
-               style="-fx-font-size: 15px;
-                      -fx-text-fill: #f1e7f4;"/>
+        <Label fx:id="estadoFazenda"
+       text="O tempo não foi gentil com este lugar..."
+       wrapText="true"
+       textAlignment="CENTER"
+       style="-fx-font-size: 14px;
+              -fx-text-fill: #f1e7f4;"/>
+
+<Label fx:id="progressoFazenda"
+       text="Restauração: 0 / 5"
+       style="-fx-font-size: 13px;
+              -fx-text-fill: #a8da87;"/>
 
     </VBox>
 <!-- AVISO DE INTERAÇÃO -->
@@ -102,6 +110,32 @@
                style="-fx-font-size: 16px;
                       -fx-text-fill: #f1e7f4;"/>
 
+        <!-- BOTÃO DE AÇÃO -->
+
+<Button fx:id="botaoAcao"
+        text="Executar ação"
+        visible="false"
+        managed="false"
+        onAction="#executarAcao"
+        prefWidth="220"
+        style="-fx-base: #496344;
+               -fx-text-fill: #fff0d6;
+               -fx-font-size: 16px;
+               -fx-padding: 10 20;"/>
+
+<!-- MENSAGEM DE RESULTADO -->
+
+<Label fx:id="mensagemResultado"
+       text=""
+       visible="false"
+       managed="false"
+       wrapText="true"
+       textAlignment="CENTER"
+       maxWidth="380"
+       style="-fx-font-size: 15px;
+              -fx-text-fill: #a8da87;"/>
+        
+        
         <Button text="Fechar (ESC)"
                 onAction="#fecharInteracao"
                 style="-fx-base: #49385f;

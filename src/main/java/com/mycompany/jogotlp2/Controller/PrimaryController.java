@@ -1,6 +1,7 @@
 
 package com.mycompany.jogotlp2.Controller;
 
+import com.mycompany.jogotlp2.Model.Fazenda;
 import com.mycompany.jogotlp2.Model.Inventario;
 import javafx.animation.AnimationTimer;
 import javafx.fxml.FXML;
@@ -49,6 +50,9 @@ public class PrimaryController {
     try {
 
         Inventario.novoJogo();
+Fazenda.novoJogo();
+
+App.setRoot("vila");
 
         App.setRoot("vila");
     } catch (IOException e) {
