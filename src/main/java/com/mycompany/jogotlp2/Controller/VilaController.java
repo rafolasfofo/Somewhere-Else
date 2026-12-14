@@ -325,5 +325,10 @@ public class VilaController {
         App.setRoot("primary");
     }
     
+    @FXML
+private void irFazenda() throws IOException {
+    App.setRoot("fazenda");
+}
+    
    
 }

@@ -23,6 +23,19 @@
             <Insets top="20" left="20"/>
         </StackPane.margin>
     </Button>
+    
+    <Button text="Minha fazenda"
+        onAction="#irFazenda"
+        StackPane.alignment="TOP_RIGHT"
+        style="-fx-base: #49385f;
+               -fx-text-fill: #fff0d6;
+               -fx-padding: 7 11;">
+
+    <StackPane.margin>
+        <Insets top="20" right="20"/>
+    </StackPane.margin>
+
+</Button>
 
     <VBox fx:id="chegada" StackPane.alignment="TOP_CENTER"
           mouseTransparent="true" alignment="CENTER"
