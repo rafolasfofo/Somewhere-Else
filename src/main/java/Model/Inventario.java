@@ -1,4 +1,4 @@
-package com.mycompany.jogotlp2.Model;
+package Model;
 
 import java.util.EnumMap;
 

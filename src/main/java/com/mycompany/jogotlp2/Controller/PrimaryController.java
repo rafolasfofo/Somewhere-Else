@@ -1,8 +1,10 @@
 
 package com.mycompany.jogotlp2.Controller;
 
-import com.mycompany.jogotlp2.Model.Fazenda;
-import com.mycompany.jogotlp2.Model.Inventario;
+import Model.Comercio;
+import Model.Tempo;
+import Model.Fazenda;
+import Model.Inventario;
 import javafx.animation.AnimationTimer;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
@@ -51,6 +53,8 @@ public class PrimaryController {
 
         Inventario.novoJogo();
 Fazenda.novoJogo();
+Tempo.novoJogo();
+Comercio.novoJogo();
 
 App.setRoot("vila");
 

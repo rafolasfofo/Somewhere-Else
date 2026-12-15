@@ -1,9 +1,20 @@
 package com.mycompany.jogotlp2.Controller;
 
-import com.mycompany.jogotlp2.Model.Fazenda.Estrutura;
+import Model.Comercio;
+import javafx.scene.layout.VBox;
+import Model.Tempo;
+import javafx.animation.FadeTransition;
+import javafx.animation.PauseTransition;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
+import javafx.util.Duration;
+import javafx.scene.control.ComboBox;
+import Model.Canteiro;
+import Model.Cultivo;
+import Model.Fazenda.Estrutura;
 import javafx.scene.control.Button;
-import com.mycompany.jogotlp2.Model.Fazenda;
-import com.mycompany.jogotlp2.Model.Inventario;
+import Model.Fazenda;
+import Model.Inventario;
 import com.mycompany.jogotlp2.App;
 import java.io.IOException;
 import java.util.EnumSet;
@@ -28,6 +39,25 @@ private Label estadoFazenda;
 
 @FXML
 private Label progressoFazenda;
+
+// SISTEMA DE TEMPO
+
+@FXML
+private Label diaAtualLabel;
+
+@FXML
+private Button botaoDormir;
+
+@FXML
+private StackPane telaTransicao;
+
+@FXML
+private Label textoNovoDia;
+
+@FXML
+private Label mensagemNovoDia;
+
+private boolean emTransicao = false;
     
     @FXML
     private Canvas mapa;
@@ -52,9 +82,43 @@ private Button botaoAcao;
 @FXML
 private Label mensagemResultado;
 
+// SELEÇÃO DE CULTIVOS
+
+@FXML
+private ComboBox<Cultivo> seletorCultivo;
+
+@FXML
+private Label infoCultivo;
+
 // LOCAL QUE ESTÁ SENDO GERENCIADO
 
 private char localInteracao = ' ';
+
+// CANTEIRO SELECIONADO
+
+private int canteiroSelecionado = -1;
+
+// SISTEMA DE VENDAS
+
+@FXML
+private VBox painelVendas;
+
+@FXML
+private Label quantidadeVendaLabel;
+
+@FXML
+private Label valorVendaLabel;
+
+@FXML
+private Button botaoDiminuir;
+
+@FXML
+private Button botaoAumentar;
+
+@FXML
+private Button botaoSelecionarTudo;
+
+private int quantidadeVenda = 1;
 
 private static final double ALCANCE_INTERACAO = 35;
 
@@ -135,6 +199,22 @@ desenharMapa(agora);
     private void initialize() {
         
          atualizarProgressoFazenda();
+         atualizarDia();
+         
+         // CONFIGURAR SELEÇÃO DE CULTIVOS
+
+seletorCultivo.getItems().setAll(
+        Cultivo.values()
+);
+
+seletorCultivo.getSelectionModel().selectFirst();
+
+seletorCultivo.valueProperty().addListener(
+        (obs, anterior, atual) -> {
+
+            atualizarInformacoesCultivo();
+        }
+);
 
         mapa.widthProperty().bind(fazenda.widthProperty());
         mapa.heightProperty().bind(fazenda.heightProperty());
@@ -175,6 +255,13 @@ desenharMapa(agora);
     
     private void pressionarTecla(KeyEvent evento) {
 
+        if (emTransicao) {
+
+    evento.consume();
+
+    return;
+}
+        
     KeyCode tecla = evento.getCode();
 
     // Fechar janela de interação
@@ -257,11 +344,14 @@ if (tecla == KeyCode.I) {
         ePressionado = false;
     }
 
-    if (interacaoAberta) {
+   if (interacaoAberta || emTransicao) {
 
-        caminhando = false;
-        return;
-    }
+    caminhando = false;
+
+    teclas.clear();
+
+    return;
+}
 
         int dx = eixo(KeyCode.D, KeyCode.RIGHT)
                 - eixo(KeyCode.A, KeyCode.LEFT);
@@ -383,9 +473,19 @@ if (tecla == KeyCode.I) {
                         desenharCaminho(g, x, y);
                         break;
 
-                    case 'P':
-                        desenharPlantacao(g, x, y);
-                        break;
+                  case 'P':
+
+    desenharPlantacao(g, x, y);
+
+    desenharCultivo(
+            g,
+            x,
+            y,
+            linha,
+            coluna
+    );
+
+    break;
 
                     case 'W':
                         desenharPoco(g, x, y);
@@ -409,6 +509,12 @@ case 'R':
 
 case 'T':
     desenharTronco(g, x, y);
+    break;
+    
+    case 'V':
+
+    desenharCaixaVendas(g, x, y);
+
     break;
                 }
             }
@@ -878,6 +984,659 @@ private void desenharDetalhesEstrutura(
         g.fillRect(x + 4, y + 2, 32, 4);
     }
 
+    
+ // DESENHAR CULTIVOS E ESTÁGIOS DE CRESCIMENTO
+
+private void desenharCultivo(
+        GraphicsContext g,
+        int x,
+        int y,
+        int linha,
+        int coluna) {
+
+    if (!Fazenda.estaRestaurada(
+            Estrutura.PLANTACAO)) {
+
+        return;
+    }
+
+    int indice = Fazenda.identificarCanteiro(
+            linha,
+            coluna
+    );
+
+    Canteiro canteiro = Fazenda.getCanteiro(
+            indice
+    );
+
+    if (canteiro == null || canteiro.estaVazio()) {
+
+        return;
+    }
+
+    g.save();
+
+    // DESENHAR SOLO IRRIGADO
+
+    if (canteiro.estaRegado()) {
+
+        desenharSoloUmido(g, x, y);
+    }
+
+    int estagio = canteiro.getEstagio();
+
+    Cultivo cultivo = canteiro.getCultivo();
+
+    // QUATRO PLANTAS POR CANTEIRO
+
+    for (int i = 0; i < 2; i++) {
+
+        for (int j = 0; j < 2; j++) {
+
+            int px = x + 11 + i * 18;
+
+            int py = y + 18 + j * 19;
+
+            switch (estagio) {
+
+                case 1:
+
+                    desenharSemente(g, px, py);
+
+                    break;
+
+                case 2:
+
+                    desenharBroto(g, px, py);
+
+                    break;
+
+                case 3:
+
+                    desenharPlantaJovem(
+                            g, px, py, cultivo
+                    );
+
+                    break;
+
+                case 4:
+
+                    desenharPlantaMadura(
+                            g, px, py, cultivo
+                    );
+
+                    break;
+
+                default:
+
+                    break;
+            }
+        }
+    }
+
+    // INDICADOR DE COLHEITA
+
+    if (canteiro.prontoParaColher()) {
+
+        desenharIndicadorColheita(
+                g, x, y
+        );
+    }
+
+    g.restore();
+}
+
+// ESTÁGIO 1 - SEMENTES
+
+private void desenharSemente(
+        GraphicsContext g,
+        int x,
+        int y) {
+
+    // COVA NA TERRA
+
+    g.setFill(Color.web("#493021"));
+
+    g.fillOval(
+            x - 5,
+            y - 7,
+            10,
+            6
+    );
+
+    // SEMENTE
+
+    g.setFill(Color.web("#c29954"));
+
+    g.fillRect(
+            x - 3,
+            y - 8,
+            6,
+            4
+    );
+
+    // DETALHE CLARO
+
+    g.setFill(Color.web("#f1d598"));
+
+    g.fillRect(
+            x - 2,
+            y - 8,
+            3,
+            2
+    );
+}
+
+// ESTÁGIO 2 - BROTO
+
+private void desenharBroto(
+        GraphicsContext g,
+        int x,
+        int y) {
+
+    // SOMBRA
+
+    g.setFill(Color.rgb(31, 32, 18, 0.45));
+    g.fillOval(x - 5, y - 3, 10, 4);
+
+    // CAULE
+
+    g.setFill(Color.web("#365a28"));
+    g.fillRect(x - 1, y - 9, 3, 8);
+
+    // FOLHA ESQUERDA
+
+    g.setFill(Color.web("#4d8136"));
+
+    g.fillRect(x - 6, y - 11, 5, 4);
+    g.fillRect(x - 4, y - 8, 4, 3);
+
+    // FOLHA DIREITA
+
+    g.setFill(Color.web("#76a743"));
+
+    g.fillRect(x + 1, y - 10, 5, 4);
+    g.fillRect(x, y - 7, 4, 3);
+
+    // BRILHO DAS FOLHAS
+
+    g.setFill(Color.web("#a4c95d"));
+
+    g.fillRect(x - 5, y - 11, 3, 2);
+    g.fillRect(x + 3, y - 10, 2, 2);
+}
+
+// ESTÁGIO 3 - PLANTA JOVEM
+
+private void desenharPlantaJovem(
+        GraphicsContext g,
+        int x,
+        int y,
+        Cultivo cultivo) {
+
+    // SOMBRA
+
+    g.setFill(Color.rgb(25, 30, 16, 0.45));
+
+    g.fillOval(x - 7, y - 4, 14, 5);
+
+    // CAULE PRINCIPAL
+
+    g.setFill(Color.web("#315426"));
+
+    g.fillRect(x - 1, y - 14, 3, 13);
+
+    // FOLHAS INFERIORES
+
+    g.setFill(Color.web("#416d2e"));
+
+    g.fillRect(x - 7, y - 9, 6, 5);
+    g.fillRect(x + 1, y - 10, 6, 5);
+
+    // FOLHAS SUPERIORES
+
+    g.setFill(Color.web("#659437"));
+
+    g.fillRect(x - 5, y - 14, 5, 6);
+    g.fillRect(x + 1, y - 15, 5, 6);
+
+    // DETALHES CLAROS
+
+    g.setFill(Color.web("#99bd51"));
+
+    g.fillRect(x - 5, y - 14, 3, 2);
+    g.fillRect(x + 2, y - 15, 3, 2);
+
+    // DIFERENÇAS ENTRE CULTIVOS
+
+    switch (cultivo) {
+
+        case MILHO:
+
+            g.setFill(Color.web("#83a43c"));
+
+            g.fillRect(x - 1, y - 18, 3, 8);
+            g.fillRect(x + 2, y - 16, 3, 3);
+
+            break;
+
+        case BATATA:
+
+            g.setFill(Color.web("#c7a8df"));
+
+            g.fillRect(x - 5, y - 12, 3, 3);
+            g.fillRect(x + 3, y - 9, 3, 3);
+
+            break;
+
+        case ABOBORA:
+
+            g.setFill(Color.web("#d7aa42"));
+
+            g.fillRect(x - 4, y - 7, 4, 3);
+            g.fillRect(x + 2, y - 6, 4, 3);
+
+            break;
+
+        case CENOURA:
+
+            g.setFill(Color.web("#7ab343"));
+
+            g.fillRect(x - 2, y - 17, 3, 5);
+
+            break;
+    }
+}
+
+// ESTÁGIO 4 - CULTIVO MADURO
+
+private void desenharPlantaMadura(
+        GraphicsContext g,
+        int x,
+        int y,
+        Cultivo cultivo) {
+
+    // SOMBRA
+
+    g.setFill(Color.rgb(20, 25, 15, 0.50));
+
+    g.fillOval(
+            x - 8,
+            y - 4,
+            16,
+            5
+    );
+
+    switch (cultivo) {
+
+        case CENOURA:
+
+            desenharCenoura(g, x, y);
+
+            break;
+
+        case MILHO:
+
+            desenharMilho(g, x, y);
+
+            break;
+
+        case BATATA:
+
+            desenharBatata(g, x, y);
+
+            break;
+
+        case ABOBORA:
+
+            desenharAbobora(g, x, y);
+
+            break;
+    }
+}
+
+// CENOURA MADURA
+
+private void desenharCenoura(
+        GraphicsContext g,
+        int x,
+        int y) {
+
+    // FOLHAS ESCURAS
+
+    g.setFill(Color.web("#315c27"));
+
+    g.fillRect(x - 2, y - 17, 4, 10);
+    g.fillRect(x - 6, y - 14, 4, 7);
+    g.fillRect(x + 2, y - 14, 4, 7);
+
+    // FOLHAS CLARAS
+
+    g.setFill(Color.web("#76ad3e"));
+
+    g.fillRect(x - 1, y - 18, 2, 8);
+    g.fillRect(x - 6, y - 15, 3, 5);
+    g.fillRect(x + 3, y - 15, 3, 5);
+
+    // RAIZ
+
+    g.setFill(Color.web("#b84d20"));
+
+    g.fillRect(x - 5, y - 9, 10, 5);
+    g.fillRect(x - 3, y - 4, 6, 3);
+
+    // PARTE LARANJA
+
+    g.setFill(Color.web("#ee792c"));
+
+    g.fillRect(x - 4, y - 9, 8, 4);
+    g.fillRect(x - 2, y - 5, 4, 3);
+
+    // BRILHO
+
+    g.setFill(Color.web("#ffb352"));
+
+    g.fillRect(x - 3, y - 9, 3, 2);
+}
+
+// MILHO MADURO
+
+private void desenharMilho(
+        GraphicsContext g,
+        int x,
+        int y) {
+
+    // CAULE
+
+    g.setFill(Color.web("#3f682c"));
+
+    g.fillRect(x - 1, y - 18, 3, 17);
+
+    // FOLHAS
+
+    g.setFill(Color.web("#588737"));
+
+    g.fillRect(x - 7, y - 10, 6, 4);
+    g.fillRect(x + 1, y - 8, 6, 4);
+
+    g.fillRect(x - 5, y - 14, 4, 5);
+    g.fillRect(x + 2, y - 15, 4, 5);
+
+    // ESPIGA
+
+    g.setFill(Color.web("#b68729"));
+
+    g.fillRect(x - 4, y - 16, 8, 10);
+
+    g.setFill(Color.web("#edc542"));
+
+    g.fillRect(x - 3, y - 16, 6, 9);
+
+    // GRÃOS
+
+    g.setFill(Color.web("#ffe57c"));
+
+    g.fillRect(x - 2, y - 15, 2, 2);
+    g.fillRect(x + 1, y - 12, 2, 2);
+    g.fillRect(x - 2, y - 9, 2, 2);
+
+    // TOPO
+
+    g.setFill(Color.web("#d7ab45"));
+
+    g.fillRect(x - 1, y - 18, 3, 3);
+
+    // FOLHA CLARA
+
+    g.setFill(Color.web("#8db449"));
+
+    g.fillRect(x - 6, y - 10, 4, 2);
+}
+
+// BATATA MADURA
+
+private void desenharBatata(
+        GraphicsContext g,
+        int x,
+        int y) {
+
+    // FOLHAGEM
+
+    g.setFill(Color.web("#34592d"));
+
+    g.fillRect(x - 6, y - 12, 12, 8);
+    g.fillRect(x - 3, y - 16, 7, 8);
+
+    g.setFill(Color.web("#608c3b"));
+
+    g.fillRect(x - 7, y - 13, 6, 5);
+    g.fillRect(x + 1, y - 14, 6, 5);
+
+    g.setFill(Color.web("#8ab34d"));
+
+    g.fillRect(x - 5, y - 14, 4, 3);
+    g.fillRect(x + 2, y - 15, 3, 3);
+
+    // FLORES
+
+    g.setFill(Color.web("#d5b2e5"));
+
+    g.fillRect(x - 4, y - 16, 3, 3);
+    g.fillRect(x + 3, y - 12, 3, 3);
+
+    // BATATAS
+
+    g.setFill(Color.web("#886037"));
+
+    g.fillOval(x - 7, y - 7, 8, 6);
+    g.fillOval(x, y - 8, 7, 6);
+
+    g.setFill(Color.web("#c89a5e"));
+
+    g.fillOval(x - 6, y - 7, 6, 5);
+    g.fillOval(x + 1, y - 8, 5, 5);
+
+    // DETALHES
+
+    g.setFill(Color.web("#e2bd81"));
+
+    g.fillRect(x - 5, y - 6, 2, 1);
+    g.fillRect(x + 2, y - 7, 2, 1);
+}
+
+// ABÓBORA MADURA
+
+private void desenharAbobora(
+        GraphicsContext g,
+        int x,
+        int y) {
+
+    // RAMAS
+
+    g.setFill(Color.web("#345828"));
+
+    g.fillRect(x - 8, y - 7, 16, 4);
+    g.fillRect(x - 6, y - 12, 5, 5);
+    g.fillRect(x + 3, y - 12, 5, 5);
+
+    // FOLHAS
+
+    g.setFill(Color.web("#668f39"));
+
+    g.fillRect(x - 7, y - 14, 5, 5);
+    g.fillRect(x + 3, y - 15, 4, 5);
+
+    // CONTORNO DA ABÓBORA
+
+    g.setFill(Color.web("#9f401c"));
+
+    g.fillRect(x - 7, y - 10, 14, 8);
+    g.fillRect(x - 5, y - 12, 10, 11);
+
+    // FRUTO
+
+    g.setFill(Color.web("#e56c23"));
+
+    g.fillRect(x - 6, y - 10, 12, 7);
+    g.fillRect(x - 4, y - 11, 8, 9);
+
+    // GOMOS
+
+    g.setFill(Color.web("#bd4e1c"));
+
+    g.fillRect(x - 3, y - 10, 1, 7);
+    g.fillRect(x + 3, y - 10, 1, 7);
+
+    // BRILHO
+
+    g.setFill(Color.web("#ff9c3c"));
+
+    g.fillRect(x - 5, y - 9, 2, 4);
+    g.fillRect(x - 1, y - 10, 3, 3);
+
+    // CABO
+
+    g.setFill(Color.web("#617333"));
+
+    g.fillRect(x - 1, y - 15, 3, 5);
+}
+
+// INDICADOR DE COLHEITA DISPONÍVEL
+
+private void desenharIndicadorColheita(
+        GraphicsContext g,
+        int x,
+        int y) {
+
+    double tempo = System.nanoTime()
+            / 1_000_000_000.0;
+
+    double movimento = Math.sin(tempo * 3) * 2;
+
+    double brilho = 0.75
+            + Math.sin(tempo * 4) * 0.25;
+
+    double centroX = x + 20;
+
+    double centroY = y + 8 + movimento;
+
+    g.save();
+
+    g.setGlobalAlpha(brilho);
+
+    // SOMBRA DO INDICADOR
+
+    g.setFill(Color.web("#6e481d"));
+
+    g.fillRect(
+            centroX - 2,
+            centroY - 5,
+            4,
+            12
+    );
+
+    g.fillRect(
+            centroX - 5,
+            centroY - 2,
+            10,
+            5
+    );
+
+    // ESTRELA DOURADA
+
+    g.setFill(Color.web("#ffd85c"));
+
+    g.fillRect(
+            centroX - 1,
+            centroY - 5,
+            2,
+            10
+    );
+
+    g.fillRect(
+            centroX - 4,
+            centroY - 1,
+            8,
+            2
+    );
+
+    // CENTRO ILUMINADO
+
+    g.setFill(Color.web("#fff5bd"));
+
+    g.fillRect(
+            centroX - 1,
+            centroY - 1,
+            3,
+            3
+    );
+
+    g.restore();
+}
+
+// DESENHAR SOLO ÚMIDO
+
+private void desenharSoloUmido(
+        GraphicsContext g,
+        int x,
+        int y) {
+
+    // TERRA ESCURA
+
+    g.setFill(Color.web("#402c24"));
+
+    g.fillRect(
+            x,
+            y,
+            TILE,
+            TILE
+    );
+
+    // FILEIRAS DE TERRA MOLHADA
+
+    for (int i = 3; i < TILE; i += 10) {
+
+        g.setFill(Color.web("#63402d"));
+
+        g.fillRect(
+                x + 2,
+                y + i,
+                TILE - 4,
+                7
+        );
+
+        g.setFill(Color.web("#805339"));
+
+        g.fillRect(
+                x + 2,
+                y + i,
+                TILE - 4,
+                2
+        );
+
+        g.setFill(Color.web("#35241e"));
+
+        g.fillRect(
+                x + 2,
+                y + i + 6,
+                TILE - 4,
+                1
+        );
+    }
+
+    // PEQUENOS REFLEXOS DE UMIDADE
+
+    g.setFill(Color.rgb(132, 174, 184, 0.65));
+
+    g.fillRect(x + 5, y + 5, 3, 2);
+
+    g.fillRect(x + 22, y + 15, 4, 2);
+
+    g.fillRect(x + 12, y + 25, 3, 2);
+
+    g.fillRect(x + 29, y + 35, 4, 2);
+}
+
     // CERCAS
 
   // CERCADO DINÂMICO
@@ -1099,7 +1858,103 @@ private void desenharTronco(GraphicsContext g, int x, int y) {
     g.fillOval(x + 29, y + 16, 5, 9);
 }
 
+// CAIXA DE VENDAS
 
+private void desenharCaixaVendas(
+        GraphicsContext g,
+        int x,
+        int y) {
+
+    g.save();
+
+    // SOMBRA
+
+    g.setFill(Color.rgb(20, 25, 15, 0.45));
+
+    g.fillOval(
+            x + 2,
+            y + 28,
+            36,
+            11
+    );
+
+    // CONTORNO
+
+    g.setFill(Color.web("#39251c"));
+
+    g.fillRect(x + 3, y + 10, 34, 26);
+
+    // CORPO DA CAIXA
+
+    g.setFill(Color.web("#956039"));
+
+    g.fillRect(x + 5, y + 13, 30, 21);
+
+    // TÁBUAS
+
+    g.setFill(Color.web("#684326"));
+
+    for (int i = 0; i < 3; i++) {
+
+        g.fillRect(
+                x + 6,
+                y + 17 + i * 6,
+                28,
+                2
+        );
+    }
+
+    // TAMPA
+
+    g.setFill(Color.web("#50301e"));
+
+    g.fillRect(x + 2, y + 7, 36, 9);
+
+    g.setFill(Color.web("#bc854e"));
+
+    g.fillRect(x + 4, y + 8, 32, 5);
+
+    // ABERTURA SUPERIOR
+
+    g.setFill(Color.web("#35231e"));
+
+    g.fillRect(x + 10, y + 9, 20, 3);
+
+    // REFORÇOS METÁLICOS
+
+    g.setFill(Color.web("#676769"));
+
+    g.fillRect(x + 6, y + 13, 4, 21);
+    g.fillRect(x + 30, y + 13, 4, 21);
+
+    g.setFill(Color.web("#b0a99b"));
+
+    g.fillRect(x + 7, y + 16, 2, 2);
+    g.fillRect(x + 31, y + 16, 2, 2);
+
+    g.fillRect(x + 7, y + 29, 2, 2);
+    g.fillRect(x + 31, y + 29, 2, 2);
+
+    // MOEDA DECORATIVA
+
+    g.setFill(Color.web("#85591e"));
+
+    g.fillOval(x + 13, y + 17, 14, 14);
+
+    g.setFill(Color.web("#e6ad39"));
+
+    g.fillOval(x + 14, y + 18, 12, 12);
+
+    g.setFill(Color.web("#ffdc72"));
+
+    g.fillOval(x + 16, y + 19, 7, 7);
+
+    g.setFill(Color.web("#a87624"));
+
+    g.fillRect(x + 19, y + 20, 2, 8);
+
+    g.restore();
+}
     
     // PERSONAGEM
 
@@ -1172,9 +2027,9 @@ private char localProximo() {
 
             char bloco = terreno[linha].charAt(coluna);
 
-            if ("COBPWFMGRT".indexOf(bloco) == -1) {
-                continue;
-            }
+ if ("COBPWFMGRTV".indexOf(bloco) == -1) {
+    continue;
+}
 
             double x = coluna * TILE;
             double y = linha * TILE;
@@ -1213,7 +2068,7 @@ private char localProximo() {
 
 private void atualizarAviso() {
 
-    if (interacaoAberta) {
+  if (interacaoAberta || emTransicao) {
 
         avisoInteracao.setVisible(false);
         return;
@@ -1237,9 +2092,54 @@ private void atualizarAviso() {
             mensagem = "E · Examinar o celeiro";
             break;
 
-        case 'P':
-            mensagem = "E · Examinar a plantação";
-            break;
+     case 'P':
+
+    if (!Fazenda.estaRestaurada(
+            Estrutura.PLANTACAO)) {
+
+        mensagem = "E · Examinar a plantação";
+
+        break;
+    }
+
+    int indice = Fazenda.identificarCanteiro(
+            linhaAlvo,
+            colunaAlvo
+    );
+
+    Canteiro canteiro = Fazenda.getCanteiro(
+            indice
+    );
+
+    if (canteiro == null) {
+
+        avisoInteracao.setVisible(false);
+
+        return;
+    }
+
+    if (canteiro.estaVazio()) {
+
+        mensagem = "E · Plantar no canteiro "
+                + (indice + 1);
+
+    } else if (canteiro.prontoParaColher()) {
+
+        mensagem = "E · Examinar cultivo maduro";
+
+    } else if (canteiro.estaRegado()) {
+
+        mensagem = "E · Examinar "
+                + canteiro.getCultivo().getNome()
+                + " · Solo úmido";
+
+    } else {
+
+        mensagem = "E · Regar "
+                + canteiro.getCultivo().getNome();
+    }
+
+    break;
 
         case 'W':
             mensagem = "E · Examinar o poço";
@@ -1263,6 +2163,12 @@ case 'R':
 
 case 'T':
     mensagem = "E · Remover tronco (+3 materiais)";
+    break;
+    
+    case 'V':
+
+    mensagem = "E · Acessar caixa de vendas";
+
     break;
 
         default:
@@ -1306,13 +2212,37 @@ private void abrirInteracao(char local) {
         return;
     }
 
-    // INTERAÇÃO COM O POÇO
+    // INTERAÇÃO COM A CAIXA DE VENDAS
 
-    if (local == 'W') {
+if (local == 'V') {
 
-        atualizarPoco();
+    abrirCaixaVendas();
 
-    } else {
+// INTERAÇÃO COM O POÇO
+
+} else if (local == 'W') {
+
+    atualizarPoco();
+
+// INTERAÇÃO COM OS CANTEIROS
+
+} else if (local == 'P'
+        && Fazenda.estaRestaurada(
+                Estrutura.PLANTACAO)) {
+
+    canteiroSelecionado = Fazenda.identificarCanteiro(
+            linhaAlvo,
+            colunaAlvo
+    );
+
+    if (canteiroSelecionado == -1) {
+
+        return;
+    }
+
+    atualizarCanteiro();
+
+} else {
 
         // INTERAÇÃO COM CONSTRUÇÕES
 
@@ -1347,24 +2277,60 @@ private void abrirInventario() {
 
     avisoInteracao.setVisible(false);
 
-    tituloInteracao.setText("Inventário");
+    tituloInteracao.setText(
+            "Inventário · Dia " + Tempo.getDiaAtual()
+    );
 
     descricaoInteracao.setText(
 
-        Inventario.descricao()
+            Inventario.descricao()
 
-        + "\n\n-------------------------"
+            + "\n\n-------------------------"
 
-        + "\n\nEstruturas restauradas"
+            + "\n\nPROPRIEDADE"
 
-        + "\n"
+            + "\nEstruturas restauradas: "
 
-        + Fazenda.quantidadeRestauradas()
+            + Fazenda.quantidadeRestauradas()
 
-        + " / "
+            + " / "
 
-        + Estrutura.values().length
-);
+            + Estrutura.values().length
+
+            + "\n\nAGRICULTURA"
+
+            + "\nCanteiros ocupados: "
+
+            + Fazenda.getCanteirosOcupados()
+
+            + " / "
+
+            + Fazenda.getTotalCanteiros()
+
+            + "\nProntos para colher: "
+
+            + Fazenda.getCanteirosProntos()
+
+            + "\nColheitas realizadas: "
+
+            + Fazenda.getTotalColheitas()
+
+            + "\nAlimentos produzidos: "
+
+            + Fazenda.getAlimentosProduzidos()
+
+            + "\n\nCOMÉRCIO"
+
+            + "\nAlimentos vendidos: "
+
+            + Comercio.getAlimentosVendidos()
+
+            + "\nFaturamento: "
+
+            + Comercio.getFaturamentoTotal()
+
+            + " moedas"
+    );
 
     painelInteracao.setVisible(true);
 }
@@ -1383,17 +2349,51 @@ private void configurarAcao(String texto) {
 
 // LIMPAR AÇÕES ANTERIORES
 
+// LIMPAR AÇÕES ANTERIORES
+
 private void limparAcoes() {
 
     localInteracao = ' ';
+
+    canteiroSelecionado = -1;
+    
+    // LIMPAR INTERFACE DE VENDAS
+
+quantidadeVenda = 1;
+
+painelVendas.setVisible(false);
+painelVendas.setManaged(false);
+    
+    // ESCONDER BOTÃO DE DESCANSO
+
+botaoDormir.setVisible(false);
+botaoDormir.setManaged(false);
+
+    // BOTÃO DE AÇÃO
 
     botaoAcao.setVisible(false);
     botaoAcao.setManaged(false);
     botaoAcao.setDisable(false);
 
+    // MENSAGEM DE RESULTADO
+
     mensagemResultado.setText("");
     mensagemResultado.setVisible(false);
     mensagemResultado.setManaged(false);
+
+    // SELEÇÃO DE CULTIVOS
+
+    seletorCultivo.hide();
+
+    seletorCultivo.setVisible(false);
+    seletorCultivo.setManaged(false);
+
+    // INFORMAÇÕES DO CULTIVO
+
+    infoCultivo.setVisible(false);
+    infoCultivo.setManaged(false);
+
+    infoCultivo.setText("");
 }
 
 // MOSTRAR RESULTADO DA AÇÃO
@@ -1533,6 +2533,13 @@ private String descricaoRestaurada(Estrutura estrutura) {
 
 private void atualizarEstrutura(Estrutura estrutura) {
 
+    // PERMITIR DESCANSO NA CASA
+
+boolean ehCasa = estrutura == Estrutura.CASA;
+
+botaoDormir.setVisible(ehCasa);
+botaoDormir.setManaged(ehCasa);
+    
     // ESTRUTURA JÁ RESTAURADA
 
     if (Fazenda.estaRestaurada(estrutura)) {
@@ -1632,6 +2639,565 @@ private void restaurarEstrutura(Estrutura estrutura) {
     }
 }
 
+// INFORMAÇÕES DO CULTIVO SELECIONADO
+
+private void atualizarInformacoesCultivo() {
+
+    Cultivo cultivo = seletorCultivo.getValue();
+
+    if (cultivo == null) {
+
+        infoCultivo.setText("");
+
+        return;
+    }
+
+    infoCultivo.setText(
+
+            "Tempo de crescimento: "
+
+            + cultivo.getDiasCrescimento()
+
+            + " dias"
+
+            + "\nProdução esperada: "
+
+            + cultivo.getProducao()
+
+            + " alimentos"
+
+            + "\nCusto: 1 semente"
+    );
+}
+
+// INTERFACE DOS CANTEIROS
+
+private void atualizarCanteiro() {
+
+    Canteiro canteiro = Fazenda.getCanteiro(
+            canteiroSelecionado
+    );
+
+    if (canteiro == null) {
+
+        return;
+    }
+
+    tituloInteracao.setText(
+            "Canteiro " + (canteiroSelecionado + 1)
+    );
+
+    // ESCONDER COMPONENTES ANTERIORES
+
+    botaoAcao.setVisible(false);
+    botaoAcao.setManaged(false);
+
+    seletorCultivo.setVisible(false);
+    seletorCultivo.setManaged(false);
+
+    infoCultivo.setVisible(false);
+    infoCultivo.setManaged(false);
+
+    mensagemResultado.setVisible(false);
+    mensagemResultado.setManaged(false);
+
+    // CANTEIRO VAZIO
+
+    if (canteiro.estaVazio()) {
+
+        int sementes = Inventario.quantidade(
+                Inventario.Item.SEMENTE
+        );
+
+        descricaoInteracao.setText(
+
+                "O solo está preparado para o cultivo."
+
+                + "\n\nSementes disponíveis: "
+
+                + sementes
+
+                + "\nÁgua disponível: "
+
+                + Fazenda.getAgua()
+
+                + "\n\nEscolha o que deseja plantar."
+        );
+
+        seletorCultivo.setVisible(true);
+        seletorCultivo.setManaged(true);
+
+        infoCultivo.setVisible(true);
+        infoCultivo.setManaged(true);
+
+        atualizarInformacoesCultivo();
+
+        configurarAcao("Plantar");
+
+        if (sementes <= 0) {
+
+            botaoAcao.setDisable(true);
+
+            mostrarResultado(
+                    "Você não possui sementes.",
+                    false
+            );
+        }
+
+        return;
+    }
+
+        // CANTEIRO OCUPADO
+
+    Cultivo cultivo = canteiro.getCultivo();
+
+    String estadoSolo;
+
+    if (canteiro.prontoParaColher()) {
+
+        estadoSolo = "Pronto para colher";
+
+    } else if (canteiro.estaRegado()) {
+
+        estadoSolo = "Solo úmido";
+
+    } else {
+
+        estadoSolo = "Solo seco";
+    }
+
+    descricaoInteracao.setText(
+
+            "Cultivo: " + cultivo.getNome()
+
+            + "\n\nCrescimento: "
+
+            + canteiro.getDiasCrescidos()
+
+            + " / "
+
+            + cultivo.getDiasCrescimento()
+
+            + " dias"
+
+            + "\nDias restantes: "
+
+            + canteiro.getDiasRestantes()
+
+            + "\n\nEstado: "
+
+            + estadoSolo
+
+            + "\nÁgua disponível: "
+
+            + Fazenda.getAgua()
+
+            + " / "
+
+            + Fazenda.getCapacidadeBalde()
+
+            + "\n\nProdução esperada: "
+
+            + cultivo.getProducao()
+
+            + " alimentos"
+    );
+
+    // PLANTA PRONTA PARA COLHER
+
+    if (canteiro.prontoParaColher()) {
+
+        mostrarResultado(
+                "Este cultivo já está maduro.",
+                true
+        );
+
+        return;
+    }
+
+    // CONFIGURAR IRRIGAÇÃO
+
+    configurarAcao("Regar");
+
+    // CANTEIRO JÁ REGADO
+
+    if (canteiro.estaRegado()) {
+
+        botaoAcao.setText("Já regado");
+        botaoAcao.setDisable(true);
+
+        mostrarResultado(
+                "O solo está úmido.",
+                true
+        );
+
+        return;
+    }
+
+    // VERIFICAR ÁGUA DISPONÍVEL
+
+    if (Fazenda.getAgua() <= 0) {
+
+        botaoAcao.setDisable(true);
+
+        mostrarResultado(
+                "Balde vazio. Busque água no poço.",
+                false
+        );
+    }
+}
+
+// PLANTAR CULTIVO
+
+private void plantarCultivo() {
+
+    Canteiro canteiro = Fazenda.getCanteiro(
+            canteiroSelecionado
+    );
+
+    if (canteiro == null) {
+
+        return;
+    }
+
+    if (!canteiro.estaVazio()) {
+
+        mostrarResultado(
+                "Este canteiro já possui uma planta.",
+                false
+        );
+
+        return;
+    }
+
+    Cultivo cultivo = seletorCultivo.getValue();
+
+    if (cultivo == null) {
+
+        mostrarResultado(
+                "Selecione um cultivo.",
+                false
+        );
+
+        return;
+    }
+
+    if (canteiro.plantar(cultivo)) {
+
+        atualizarCanteiro();
+
+        mostrarResultado(
+
+                cultivo.getNome()
+
+                + " plantado(a) com sucesso!",
+
+                true
+        );
+
+    } else {
+
+        mostrarResultado(
+                "Não foi possível plantar. Verifique suas sementes.",
+                false
+        );
+    }
+}
+
+// REGAR CANTEIRO
+
+private void regarCanteiro() {
+
+    Canteiro canteiro = Fazenda.getCanteiro(
+            canteiroSelecionado
+    );
+
+    if (canteiro == null) {
+
+        return;
+    }
+
+    // VERIFICAR SE EXISTE UMA PLANTA
+
+    if (canteiro.estaVazio()) {
+
+        mostrarResultado(
+                "Não existe nenhuma planta neste canteiro.",
+                false
+        );
+
+        return;
+    }
+
+    // VERIFICAR SE A PLANTA ESTÁ MADURA
+
+    if (canteiro.prontoParaColher()) {
+
+        mostrarResultado(
+                "Esta planta já está pronta para colher.",
+                false
+        );
+
+        return;
+    }
+
+    // IMPEDIR IRRIGAÇÃO DUPLICADA
+
+    if (canteiro.estaRegado()) {
+
+        mostrarResultado(
+                "Este canteiro já foi regado hoje.",
+                false
+        );
+
+        return;
+    }
+
+    // VERIFICAR SE POSSUI ÁGUA
+
+    if (Fazenda.getAgua() <= 0) {
+
+        mostrarResultado(
+                "Seu balde está vazio.",
+                false
+        );
+
+        return;
+    }
+
+    // EXECUTAR IRRIGAÇÃO
+
+    if (canteiro.regar()) {
+
+        atualizarCanteiro();
+
+        mostrarResultado(
+                "Canteiro regado com sucesso! (-1 água)",
+                true
+        );
+
+    } else {
+
+        mostrarResultado(
+                "Não foi possível regar o canteiro.",
+                false
+        );
+    }
+}
+
+// ABRIR CAIXA DE VENDAS
+
+private void abrirCaixaVendas() {
+
+    quantidadeVenda = Math.min(
+            1,
+            Comercio.getAlimentosDisponiveis()
+    );
+
+    painelVendas.setVisible(true);
+    painelVendas.setManaged(true);
+
+    atualizarVendas();
+}
+
+// ATUALIZAR INTERFACE COMERCIAL
+
+private void atualizarVendas() {
+
+    int disponiveis =
+            Comercio.getAlimentosDisponiveis();
+
+    quantidadeVenda = Math.min(
+            quantidadeVenda,
+            disponiveis
+    );
+
+    if (disponiveis > 0) {
+
+        quantidadeVenda = Math.max(
+                1,
+                quantidadeVenda
+        );
+
+    } else {
+
+        quantidadeVenda = 0;
+    }
+
+    tituloInteracao.setText(
+            "Caixa de vendas"
+    );
+
+    descricaoInteracao.setText(
+
+            "Alimentos disponíveis: "
+
+            + disponiveis
+
+            + "\nValor unitário: "
+
+            + Comercio.getPrecoAlimento()
+
+            + " moedas"
+
+            + "\n\nSaldo atual: "
+
+            + Inventario.quantidade(
+                    Inventario.Item.MOEDA
+            )
+
+            + " moedas"
+    );
+
+    quantidadeVendaLabel.setText(
+            String.valueOf(quantidadeVenda)
+    );
+
+    valorVendaLabel.setText(
+
+            "Total: "
+
+            + Comercio.calcularVenda(
+                    quantidadeVenda
+            )
+
+            + " moedas"
+    );
+
+    configurarAcao("Vender");
+
+    // CONTROLAR BOTÕES
+
+    botaoDiminuir.setDisable(
+            quantidadeVenda <= 1
+    );
+
+    botaoAumentar.setDisable(
+            quantidadeVenda >= disponiveis
+    );
+
+    botaoSelecionarTudo.setDisable(
+            disponiveis == 0
+            || quantidadeVenda == disponiveis
+    );
+
+    botaoAcao.setDisable(
+            disponiveis == 0
+    );
+
+    if (disponiveis == 0) {
+
+        mostrarResultado(
+                "Você não possui alimentos para vender.",
+                false
+        );
+    }
+}
+
+// AUMENTAR QUANTIDADE
+
+@FXML
+private void aumentarQuantidade() {
+
+    if (quantidadeVenda
+            < Comercio.getAlimentosDisponiveis()) {
+
+        quantidadeVenda++;
+
+        mensagemResultado.setVisible(false);
+        mensagemResultado.setManaged(false);
+
+        atualizarVendas();
+    }
+}
+
+// DIMINUIR QUANTIDADE
+
+@FXML
+private void diminuirQuantidade() {
+
+    if (quantidadeVenda > 1) {
+
+        quantidadeVenda--;
+
+        mensagemResultado.setVisible(false);
+        mensagemResultado.setManaged(false);
+
+        atualizarVendas();
+    }
+}
+
+// SELECIONAR TODOS OS ALIMENTOS
+
+@FXML
+private void selecionarTudo() {
+
+    quantidadeVenda =
+            Comercio.getAlimentosDisponiveis();
+
+    mensagemResultado.setVisible(false);
+    mensagemResultado.setManaged(false);
+
+    atualizarVendas();
+}
+
+// REALIZAR VENDA
+
+private void venderAlimentos() {
+
+    if (quantidadeVenda <= 0) {
+
+        mostrarResultado(
+                "Selecione uma quantidade válida.",
+                false
+        );
+
+        return;
+    }
+
+    int quantidadeVendida = quantidadeVenda;
+
+    int valorRecebido = Comercio.venderAlimentos(
+            quantidadeVendida
+    );
+
+    if (valorRecebido > 0) {
+
+        quantidadeVenda = Math.min(
+                1,
+                Comercio.getAlimentosDisponiveis()
+        );
+
+        atualizarVendas();
+
+        mostrarResultado(
+
+                "Venda realizada com sucesso!"
+
+                + "\nAlimentos vendidos: "
+
+                + quantidadeVendida
+
+                + "\n+"
+
+                + valorRecebido
+
+                + " moedas",
+
+                true
+        );
+
+    } else {
+
+        atualizarVendas();
+
+        mostrarResultado(
+                "Alimentos insuficientes.",
+                false
+        );
+    }
+}
+
 // INTERFACE DO POÇO
 
 private void atualizarPoco() {
@@ -1701,17 +3267,67 @@ private void executarAcao() {
 
     switch (localInteracao) {
 
+        // CAIXA DE VENDAS
+
+case 'V':
+
+    venderAlimentos();
+
+    break;
+        
         // POÇO
 
         case 'W':
 
             coletarAgua();
+
             break;
 
-        // CONSTRUÇÕES DA FAZENDA
+        // PLANTAÇÃO
+
+        case 'P':
+
+            // RESTAURAR PLANTAÇÃO
+
+            if (!Fazenda.estaRestaurada(
+                    Estrutura.PLANTACAO)) {
+
+                restaurarEstrutura(
+                        Estrutura.PLANTACAO
+                );
+
+                break;
+            }
+
+            // IDENTIFICAR CANTEIRO
+
+            Canteiro canteiro = Fazenda.getCanteiro(
+                    canteiroSelecionado
+            );
+
+            if (canteiro == null) {
+
+                break;
+            }
+
+            // PLANTAR
+
+            if (canteiro.estaVazio()) {
+
+                plantarCultivo();
+
+            // REGAR
+
+            } else if (!canteiro.prontoParaColher()) {
+
+                regarCanteiro();
+            }
+
+            break;
+
+        // OUTRAS CONSTRUÇÕES
 
         case 'C':
-        case 'P':
         case 'F':
         case 'O':
         case 'B':
@@ -1746,6 +3362,15 @@ private void fecharInteracao() {
     teclas.clear();
 
     fazenda.requestFocus();
+}
+
+// ATUALIZAR INDICADOR DE DIA
+
+private void atualizarDia() {
+
+    diaAtualLabel.setText(
+            "Dia " + Tempo.getDiaAtual()
+    );
 }
 
 // ATUALIZAR PROGRESSO DA FAZENDA
@@ -1810,6 +3435,193 @@ private void atualizarProgressoFazenda() {
 
             break;
     }
+}
+
+// CONFIRMAR DESCANSO
+
+@FXML
+private void confirmarDescanso() {
+
+    if (emTransicao || localInteracao != 'C') {
+
+        return;
+    }
+
+    Alert alerta = new Alert(
+            Alert.AlertType.CONFIRMATION
+    );
+
+    alerta.initOwner(
+            fazenda.getScene().getWindow()
+    );
+
+    alerta.setTitle("Descansar");
+
+    alerta.setHeaderText(
+            "Deseja dormir até amanhã?"
+    );
+
+    alerta.setContentText(
+
+            "Dia atual: " + Tempo.getDiaAtual()
+
+            + "\n\nAs plantas regadas irão crescer."
+
+            + "\nAs plantas sem água não crescerão."
+
+            + "\n\nDeseja encerrar o dia?"
+    );
+
+    ButtonType dormir = new ButtonType("Dormir");
+
+    ButtonType cancelar = ButtonType.CANCEL;
+
+    alerta.getButtonTypes().setAll(
+            dormir,
+            cancelar
+    );
+
+    if (alerta.showAndWait().orElse(cancelar) == dormir) {
+
+        iniciarDescanso();
+    }
+}
+
+// INICIAR DESCANSO
+
+private void iniciarDescanso() {
+
+    if (emTransicao) {
+
+        return;
+    }
+
+    emTransicao = true;
+
+    teclas.clear();
+
+    caminhando = false;
+
+    fecharInteracao();
+
+    telaTransicao.setVisible(true);
+
+    telaTransicao.setOpacity(0);
+
+    textoNovoDia.setText("");
+
+    mensagemNovoDia.setText("");
+
+    // ESCURECER A TELA
+
+    FadeTransition escurecer = new FadeTransition(
+            Duration.seconds(1.2),
+            telaTransicao
+    );
+
+    escurecer.setFromValue(0);
+
+    escurecer.setToValue(1);
+
+    escurecer.setOnFinished(evento -> {
+
+        // AVANÇAR O DIA
+
+        Tempo.avancarDia();
+
+        atualizarDia();
+
+        // MOSTRAR O NOVO DIA
+
+        textoNovoDia.setText(
+                "Dia " + Tempo.getDiaAtual()
+        );
+
+        mensagemNovoDia.setText(
+                obterMensagemNovoDia()
+        );
+
+        // AGUARDAR ANTES DE RETORNAR
+
+        PauseTransition pausa = new PauseTransition(
+                Duration.seconds(2)
+        );
+
+        pausa.setOnFinished(e -> {
+
+            finalizarDescanso();
+        });
+
+        pausa.play();
+    });
+
+    escurecer.play();
+}
+
+// FINALIZAR DESCANSO
+
+private void finalizarDescanso() {
+
+    FadeTransition clarear = new FadeTransition(
+            Duration.seconds(1.2),
+            telaTransicao
+    );
+
+    clarear.setFromValue(1);
+
+    clarear.setToValue(0);
+
+    clarear.setOnFinished(evento -> {
+
+        telaTransicao.setVisible(false);
+
+        emTransicao = false;
+
+        teclas.clear();
+
+        ePressionado = false;
+
+        quadroAnterior = 0;
+
+        fazenda.requestFocus();
+    });
+
+    clarear.play();
+}
+
+// MENSAGENS DE AMANHECER
+
+private String obterMensagemNovoDia() {
+
+    String[] mensagens = {
+
+        "Um novo dia começa em Eldervale.",
+
+        "A névoa cobre os campos pela manhã.",
+
+        "O vento trouxe o cheiro da floresta.",
+
+        "A propriedade parece um pouco mais viva.",
+
+        "Você sonhou com um lugar que não conhece.",
+
+        "Durante a noite, algo caminhou perto da casa.",
+
+        "Os pássaros estão estranhamente silenciosos.",
+
+        "Você acordou antes do amanhecer.",
+
+        "Por um instante, tudo parece normal.",
+
+        "Há pegadas próximas à janela."
+
+    };
+
+    Random random = new Random();
+
+    return mensagens[
+            random.nextInt(mensagens.length)
+    ];
 }
 
 // RETORNAR À VILA

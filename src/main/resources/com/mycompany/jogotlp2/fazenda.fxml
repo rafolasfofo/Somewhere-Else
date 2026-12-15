@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.control.ComboBox?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.canvas.Canvas?>
 <?import javafx.scene.control.Button?>
@@ -17,6 +19,35 @@
     <Canvas fx:id="mapa"
             managed="false"
             mouseTransparent="true"/>
+    
+    <!-- INDICADOR DE DIAS -->
+
+<VBox StackPane.alignment="TOP_RIGHT"
+      alignment="CENTER"
+      mouseTransparent="true"
+      maxWidth="160"
+      maxHeight="-Infinity"
+      spacing="4"
+      style="-fx-background-color: rgba(24,19,40,0.96);
+             -fx-border-color: #8d76aa;
+             -fx-border-width: 2;
+             -fx-padding: 12 24;">
+
+    <StackPane.margin>
+        <Insets top="20" right="20"/>
+    </StackPane.margin>
+
+    <Label fx:id="diaAtualLabel"
+           text="Dia 1"
+           style="-fx-font-family: Georgia;
+                  -fx-font-size: 24px;
+                  -fx-text-fill: #f5d497;"/>
+
+    <Label text="Eldervale"
+           style="-fx-font-size: 13px;
+                  -fx-text-fill: #c7b7dc;"/>
+
+</VBox>
 
     <Button text="Voltar à vila"
             onAction="#voltarVila"
@@ -110,6 +141,98 @@
                style="-fx-font-size: 16px;
                       -fx-text-fill: #f1e7f4;"/>
 
+        
+        <!-- SELEÇÃO DE CULTIVOS -->
+
+<ComboBox fx:id="seletorCultivo"
+          visible="false"
+          managed="false"
+          prefWidth="220"
+          promptText="Escolha um cultivo"
+          style="-fx-base: #49385f;
+                 -fx-font-size: 15px;
+                 -fx-padding: 4;"/>
+
+<!-- INFORMAÇÕES DO CULTIVO -->
+
+<Label fx:id="infoCultivo"
+       visible="false"
+       managed="false"
+       wrapText="true"
+       textAlignment="CENTER"
+       maxWidth="380"
+       style="-fx-font-size: 15px;
+              -fx-text-fill: #e5cf9c;"/>
+
+<!-- BOTÃO DE DESCANSO -->
+
+<Button fx:id="botaoDormir"
+        text="Dormir até amanhã"
+        visible="false"
+        managed="false"
+        onAction="#confirmarDescanso"
+        prefWidth="220"
+        style="-fx-base: #504575;
+               -fx-text-fill: #fff0d6;
+               -fx-font-size: 16px;
+               -fx-padding: 10 20;"/>
+
+<!-- SISTEMA DE VENDAS -->
+
+<VBox fx:id="painelVendas"
+      visible="false"
+      managed="false"
+      alignment="CENTER"
+      spacing="14">
+
+    <Label text="Quantidade para vender"
+           style="-fx-font-size: 15px;
+                  -fx-text-fill: #e5cf9c;"/>
+
+    <HBox alignment="CENTER"
+          spacing="18">
+
+        <Button fx:id="botaoDiminuir"
+                text="−"
+                prefWidth="45"
+                onAction="#diminuirQuantidade"
+                style="-fx-base: #49385f;
+                       -fx-text-fill: #fff0d6;
+                       -fx-font-size: 18px;"/>
+
+        <Label fx:id="quantidadeVendaLabel"
+               text="1"
+               minWidth="55"
+               alignment="CENTER"
+               style="-fx-font-size: 22px;
+                      -fx-text-fill: #f5d497;"/>
+
+        <Button fx:id="botaoAumentar"
+                text="+"
+                prefWidth="45"
+                onAction="#aumentarQuantidade"
+                style="-fx-base: #49385f;
+                       -fx-text-fill: #fff0d6;
+                       -fx-font-size: 18px;"/>
+
+    </HBox>
+
+    <Button fx:id="botaoSelecionarTudo"
+            text="Selecionar tudo"
+            onAction="#selecionarTudo"
+            prefWidth="180"
+            style="-fx-base: #49385f;
+                   -fx-text-fill: #fff0d6;
+                   -fx-font-size: 14px;"/>
+
+    <Label fx:id="valorVendaLabel"
+           text="Total: 5 moedas"
+           style="-fx-font-size: 19px;
+                  -fx-font-weight: bold;
+                  -fx-text-fill: #f5d497;"/>
+
+</VBox>
+        
         <!-- BOTÃO DE AÇÃO -->
 
 <Button fx:id="botaoAcao"
@@ -142,6 +265,30 @@
                        -fx-text-fill: #fff0d6;
                        -fx-font-size: 15px;
                        -fx-padding: 8 20;"/>
+
+    </VBox>
+
+</StackPane>
+<!-- TRANSIÇÃO ENTRE DIAS -->
+
+<StackPane fx:id="telaTransicao"
+           visible="false"
+           opacity="0"
+           style="-fx-background-color: #090812;">
+
+    <VBox alignment="CENTER"
+          spacing="20">
+
+        <Label fx:id="textoNovoDia"
+               text="Dia 2"
+               style="-fx-font-family: Georgia;
+                      -fx-font-size: 56px;
+                      -fx-text-fill: #f5d497;"/>
+
+        <Label fx:id="mensagemNovoDia"
+               text="Um novo dia começa em Eldervale."
+               style="-fx-font-size: 18px;
+                      -fx-text-fill: #c7b7dc;"/>
 
     </VBox>
 

@@ -1,4 +1,4 @@
-package com.mycompany.jogotlp2.Model;
+package Model;
 
 import java.util.EnumSet;
 
@@ -14,7 +14,7 @@ public final class Fazenda {
         "####################",
         "#..##..M.G..M...##.#",
         "#..CCC..M.T..OOO...#",
-        "#G.CCC.M...M.OOO.R.#",
+        "#G.CCCVM...M.OOO.R.#",
         "#...============...#",
         "#M.PPP..G.=..W..M..#",
         "#..PPP.M..====..#..#",
@@ -31,6 +31,24 @@ public final class Fazenda {
     // SISTEMA DE ÁGUA
 
 private static int capacidadeBalde = 5;
+
+// ESTATÍSTICAS DA AGRICULTURA
+
+private static int totalColheitas = 0;
+
+private static int alimentosProduzidos = 0;
+
+// SISTEMA DE AGRICULTURA
+
+private static final int TOTAL_CANTEIROS = 6;
+
+private static final Canteiro[] canteiros =
+        new Canteiro[TOTAL_CANTEIROS];
+
+static {
+
+    inicializarCanteiros();
+}
    
 // ESTRUTURAS DA FAZENDA
 
@@ -256,7 +274,133 @@ public static int quantidadeRestauradas() {
     return restauradas.size();
 }
 
+// INICIALIZAR CANTEIROS
+
+private static void inicializarCanteiros() {
+
+    for (int i = 0; i < TOTAL_CANTEIROS; i++) {
+
+        canteiros[i] = new Canteiro();
+    }
+}
+
+// CONSULTAR CANTEIRO PELO ÍNDICE
+
+public static Canteiro getCanteiro(int indice) {
+
+    if (indice < 0 || indice >= TOTAL_CANTEIROS) {
+
+        return null;
+    }
+
+    return canteiros[indice];
+}
+
+// IDENTIFICAR CANTEIRO PELA POSIÇÃO NO MAPA
+
+public static int identificarCanteiro(
+        int linha,
+        int coluna) {
+
+    int indice = 0;
+
+    for (int l = 0; l < terreno.length; l++) {
+
+        for (int c = 0; c < terreno[l].length(); c++) {
+
+            if (terreno[l].charAt(c) == 'P') {
+
+                if (l == linha && c == coluna) {
+
+                    return indice;
+                }
+
+                indice++;
+            }
+        }
+    }
+
+    return -1;
+}
+
+// QUANTIDADE DE CANTEIROS
+
+public static int getTotalCanteiros() {
+
+    return TOTAL_CANTEIROS;
+}
+
+// QUANTIDADE DE CANTEIROS OCUPADOS
+
+public static int getCanteirosOcupados() {
+
+    int quantidade = 0;
+
+    for (Canteiro canteiro : canteiros) {
+
+        if (!canteiro.estaVazio()) {
+
+            quantidade++;
+        }
+    }
+
+    return quantidade;
+}
+
+// AVANÇAR CRESCIMENTO DAS PLANTAS
+
+public static void avancarCultivos() {
+
+    for (Canteiro canteiro : canteiros) {
+
+        canteiro.avancarDia();
+    }
+}
+
+// CONSULTAR CANTEIROS PRONTOS PARA COLHER
+
+public static int getCanteirosProntos() {
+
+    int quantidade = 0;
+
+    for (Canteiro canteiro : canteiros) {
+
+        if (canteiro.prontoParaColher()) {
+
+            quantidade++;
+        }
+    }
+
+    return quantidade;
+}
     
+// REGISTRAR COLHEITA
+
+public static void registrarColheita(int quantidade) {
+
+    if (quantidade <= 0) {
+        return;
+    }
+
+    totalColheitas++;
+
+    alimentosProduzidos += quantidade;
+}
+
+// CONSULTAR TOTAL DE COLHEITAS
+
+public static int getTotalColheitas() {
+
+    return totalColheitas;
+}
+
+// CONSULTAR ALIMENTOS PRODUZIDOS
+
+public static int getAlimentosProduzidos() {
+
+    return alimentosProduzidos;
+}
+
     // REINICIAR A FAZENDA
 
    public static void novoJogo() {
@@ -266,5 +410,11 @@ public static int quantidadeRestauradas() {
     capacidadeBalde = 5;
 
     restauradas.clear();
+
+    inicializarCanteiros();
+
+    totalColheitas = 0;
+
+    alimentosProduzidos = 0;
 }
 }

@@ -1,6 +1,6 @@
 package com.mycompany.jogotlp2.Controller;
 
-import com.mycompany.jogotlp2.Model.Inventario;
+import Model.Inventario;
 import java.util.concurrent.ThreadLocalRandom;
 import javafx.animation.FadeTransition;
 import javafx.fxml.FXML;
