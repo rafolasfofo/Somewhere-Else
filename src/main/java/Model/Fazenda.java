@@ -416,5 +416,7 @@ public static int getAlimentosProduzidos() {
     totalColheitas = 0;
 
     alimentosProduzidos = 0;
+    
+    Celeiro.novoJogo();
 }
 }

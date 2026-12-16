@@ -1,5 +1,9 @@
 package com.mycompany.jogotlp2.Controller;
 
+import Model.Celeiro;
+import javafx.scene.control.ChoiceDialog;
+import java.util.Arrays;
+import java.util.List;
 import Model.Comercio;
 import javafx.scene.layout.VBox;
 import Model.Tempo;
@@ -538,6 +542,8 @@ desenharConstrucao(
         g, 520, 280,
         Estrutura.CELEIRO
 );
+
+desenharAnimais(g, agora);
 
         desenharJogador(g, agora);
 
@@ -1955,6 +1961,121 @@ private void desenharCaixaVendas(
 
     g.restore();
 }
+
+// DESENHAR ANIMAIS NO CERCADO
+
+private void desenharAnimais(
+        GraphicsContext g,
+        long agora) {
+
+    double tempo = agora / 1_000_000_000.0;
+
+    for (int i = 0; i < Celeiro.total(); i++) {
+
+        int tipo = Celeiro.tipo(i);
+
+        double x = 179 + (i % 3) * 39
+                + Math.sin(tempo + i * 2) * 6;
+
+        double y = 371 + (i / 3) * 19
+                + Math.cos(tempo + i) * 3;
+
+        x = Math.round(x);
+        y = Math.round(y);
+
+        g.save();
+
+        // SOMBRA
+
+        g.setFill(Color.rgb(20, 20, 20, 0.35));
+
+        g.fillOval(x - 8, y - 2, 17, 5);
+
+        // PATAS
+
+        g.setFill(Color.web("#513a2c"));
+
+        g.fillRect(x - 5, y - 5, 3, 6);
+        g.fillRect(x + 3, y - 5, 3, 6);
+
+        switch (tipo) {
+
+            // GALINHA
+
+            case 0:
+
+                g.setFill(Color.web("#f5e9cf"));
+
+                g.fillRect(x - 6, y - 10, 12, 7);
+                g.fillRect(x + 2, y - 14, 6, 7);
+
+                g.setFill(Color.web("#d44035"));
+
+                g.fillRect(x + 3, y - 16, 4, 3);
+
+                g.setFill(Color.web("#edac39"));
+
+                g.fillRect(x + 8, y - 11, 3, 2);
+
+                g.setFill(Color.BLACK);
+
+                g.fillRect(x + 5, y - 12, 2, 2);
+
+                break;
+
+            // VACA
+
+            case 1:
+
+                g.setFill(Color.web("#eee5d7"));
+
+                g.fillRect(x - 10, y - 14, 19, 11);
+                g.fillRect(x + 5, y - 15, 9, 9);
+
+                g.setFill(Color.web("#30282b"));
+
+                g.fillRect(x - 8, y - 13, 6, 5);
+                g.fillRect(x, y - 10, 5, 6);
+                g.fillRect(x + 9, y - 13, 2, 2);
+
+                g.setFill(Color.web("#df9c93"));
+
+                g.fillRect(x + 7, y - 9, 8, 4);
+
+                g.setFill(Color.web("#bb985e"));
+
+                g.fillRect(x + 6, y - 17, 2, 3);
+                g.fillRect(x + 12, y - 17, 2, 3);
+
+                break;
+
+            // OVELHA
+
+            case 2:
+
+                g.setFill(Color.web("#d8d3c5"));
+
+                g.fillRect(x - 9, y - 12, 18, 9);
+
+                g.setFill(Color.web("#fff5dc"));
+
+                g.fillRect(x - 7, y - 15, 13, 10);
+                g.fillRect(x - 10, y - 11, 19, 6);
+
+                g.setFill(Color.web("#514744"));
+
+                g.fillRect(x + 5, y - 13, 8, 8);
+
+                g.setFill(Color.WHITE);
+
+                g.fillRect(x + 9, y - 11, 2, 2);
+
+                break;
+        }
+
+        g.restore();
+    }
+}
     
     // PERSONAGEM
 
@@ -2539,6 +2660,16 @@ boolean ehCasa = estrutura == Estrutura.CASA;
 
 botaoDormir.setVisible(ehCasa);
 botaoDormir.setManaged(ehCasa);
+
+// CELEIRO RESTAURADO
+
+if (estrutura == Estrutura.CELEIRO
+        && Fazenda.estaRestaurada(Estrutura.CELEIRO)) {
+
+    atualizarPainelCeleiro();
+
+    return;
+}
     
     // ESTRUTURA JÁ RESTAURADA
 
@@ -2755,9 +2886,15 @@ private void atualizarCanteiro() {
 
     if (canteiro.prontoParaColher()) {
 
-        estadoSolo = "Pronto para colher";
+    configurarAcao("Colher");
 
-    } else if (canteiro.estaRegado()) {
+    mostrarResultado(
+            "Cultivo pronto para colher!",
+            true
+    );
+
+    return;
+} else if (canteiro.estaRegado()) {
 
         estadoSolo = "Solo úmido";
 
@@ -3285,52 +3422,66 @@ case 'V':
 
         // PLANTAÇÃO
 
-        case 'P':
+       case 'P':
 
-            // RESTAURAR PLANTAÇÃO
+    if (!Fazenda.estaRestaurada(Estrutura.PLANTACAO)) {
 
-            if (!Fazenda.estaRestaurada(
-                    Estrutura.PLANTACAO)) {
+        restaurarEstrutura(Estrutura.PLANTACAO);
+        break;
+    }
 
-                restaurarEstrutura(
-                        Estrutura.PLANTACAO
-                );
+    Canteiro canteiro = Fazenda.getCanteiro(
+            canteiroSelecionado
+    );
 
-                break;
-            }
+    if (canteiro == null) {
+        break;
+    }
 
-            // IDENTIFICAR CANTEIRO
+    if (canteiro.estaVazio()) {
 
-            Canteiro canteiro = Fazenda.getCanteiro(
-                    canteiroSelecionado
-            );
+        plantarCultivo();
 
-            if (canteiro == null) {
+    } else if (canteiro.prontoParaColher()) {
 
-                break;
-            }
+        int quantidade = canteiro.colher();
 
-            // PLANTAR
+        atualizarCanteiro();
 
-            if (canteiro.estaVazio()) {
+        mostrarResultado(
+                "Colheita realizada! +"
+                + quantidade + " alimentos.",
+                true
+        );
 
-                plantarCultivo();
+    } else {
 
-            // REGAR
+        regarCanteiro();
+    }
 
-            } else if (!canteiro.prontoParaColher()) {
-
-                regarCanteiro();
-            }
-
-            break;
+    break;
 
         // OUTRAS CONSTRUÇÕES
 
-        case 'C':
-        case 'F':
-        case 'O':
         case 'B':
+
+    if (Fazenda.estaRestaurada(
+            Estrutura.CELEIRO)) {
+
+        gerenciarCeleiro();
+
+    } else {
+
+        restaurarEstrutura(
+                Estrutura.CELEIRO
+        );
+    }
+
+    break;
+
+case 'C':
+case 'F':
+case 'O':
 
             Estrutura estrutura =
                     identificarEstrutura(localInteracao);
@@ -3622,6 +3773,95 @@ private String obterMensagemNovoDia() {
     return mensagens[
             random.nextInt(mensagens.length)
     ];
+}
+
+// GERENCIAMENTO DO CELEIRO
+
+private void gerenciarCeleiro() {
+
+    List<String> opcoes = Arrays.asList(
+
+            "Comprar galinha - 20 moedas",
+
+            "Comprar vaca - 50 moedas",
+
+            "Comprar ovelha - 40 moedas",
+
+            "Alimentar animais",
+
+            "Vender todos os produtos",
+
+            "Ampliar celeiro - 60 moedas"
+    );
+
+    ChoiceDialog<String> janela =
+            new ChoiceDialog<>(
+                    opcoes.get(0),
+                    opcoes
+            );
+
+    janela.initOwner(
+            fazenda.getScene().getWindow()
+    );
+
+    janela.setTitle("Gerenciar animais");
+
+    janela.setHeaderText(
+
+            Celeiro.resumo()
+
+            + "\n\nMoedas: "
+
+            + Inventario.quantidade(
+                    Inventario.Item.MOEDA
+            )
+
+            + "\nAlimentos: "
+
+            + Inventario.quantidade(
+                    Inventario.Item.ALIMENTO
+            )
+    );
+
+    janela.setContentText("Escolha uma ação:");
+
+    janela.showAndWait().ifPresent(opcao -> {
+
+        int indice = opcoes.indexOf(opcao);
+
+        String resultado = Celeiro.acao(indice);
+
+        atualizarPainelCeleiro();
+
+        mensagemResultado.setText(resultado);
+
+        mensagemResultado.setVisible(true);
+        mensagemResultado.setManaged(true);
+
+        mensagemResultado.setStyle(
+                "-fx-text-fill: #f5d497;"
+                + "-fx-font-size: 15px;"
+        );
+    });
+}
+
+// ATUALIZAR INTERFACE DO CELEIRO
+
+private void atualizarPainelCeleiro() {
+
+    tituloInteracao.setText("Celeiro");
+
+    descricaoInteracao.setText(
+
+            Celeiro.resumo()
+
+            + "\n\nCada animal consome "
+            + "1 alimento por dia."
+
+            + "\nAlimente os animais antes de dormir."
+    );
+
+    configurarAcao("Gerenciar animais");
 }
 
 // RETORNAR À VILA
