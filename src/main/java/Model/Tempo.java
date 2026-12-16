@@ -23,6 +23,7 @@ public final class Tempo {
         // CRESCIMENTO DOS CULTIVOS
 
         Fazenda.avancarCultivos();
+        Celeiro.amanhecer();
 
         // FUTURAMENTE:
         // Recuperação de energia
