@@ -1,6 +1,7 @@
 
 package com.mycompany.jogotlp2.Controller;
 
+import Model.Salvamento;
 import Model.Comercio;
 import Model.Tempo;
 import Model.Fazenda;
@@ -126,14 +127,13 @@ aviso.showAndWait();
             sair
         };
 
-        continuar.definirDesativado(true);
+        continuar.definirDesativado(
+        !Salvamento.existe()
+);
 
         novoJogo.setAction(this::abrirVila);
 
-        continuar.setAction(() ->
-            mostrarAviso("Continuar",
-                "Sistema de salvamento ainda não implementado.")
-        );
+       continuar.setAction(this::continuarJogo);
 
         configuracoes.setAction(() ->
             mostrarAviso("Ranking",
@@ -307,6 +307,37 @@ aviso.showAndWait();
             botoes[i].setSelected(i == selecionado);
         }
     }
+    
+    // CONTINUAR PARTIDA
+
+private void continuarJogo() {
+
+    if (!Salvamento.existe()) {
+
+        mostrarAviso(
+                "Continuar",
+                "Nenhuma partida salva foi encontrada."
+        );
+
+        return;
+    }
+
+    try {
+
+        Salvamento.carregar();
+
+        App.setRoot("fazenda");
+
+    } catch (IOException | IllegalArgumentException e) {
+
+        e.printStackTrace();
+
+        mostrarAviso(
+                "Erro ao carregar",
+                "Não foi possível carregar a partida."
+        );
+    }
+}
 
     private void mostrarAviso(String titulo, String mensagem) {
 

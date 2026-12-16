@@ -7,16 +7,16 @@ public final class Celeiro {
 
     private static final int[] preco = {20, 50, 40};
 
-    private static final List<Integer> tipos =
+    static final List<Integer> tipos =
             new ArrayList<>();
 
-    private static int limite;
-    private static int alimentados;
-    private static int felicidade;
+     static int limite;
+     static int alimentados;
+     static int felicidade;
 
-    private static int ovos;
-    private static int leite;
-    private static int la;
+     static int ovos;
+     static int leite;
+     static int la;
 
     static {
         novoJogo();
