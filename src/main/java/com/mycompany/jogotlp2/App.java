@@ -21,6 +21,7 @@ public class App extends Application {
         stage.setTitle("Somewhere Else");
         stage.setMinWidth(900);
         stage.setMinHeight(600);
+
         stage.setScene(scene);
         stage.show();
 
@@ -29,9 +30,11 @@ public class App extends Application {
 
     public static void setRoot(String fxml) throws IOException {
         scene.setRoot(loadFXML(fxml));
+        scene.getRoot().requestFocus();
     }
 
     private static Parent loadFXML(String fxml) throws IOException {
+
         FXMLLoader loader = new FXMLLoader(
             App.class.getResource(fxml + ".fxml")
         );

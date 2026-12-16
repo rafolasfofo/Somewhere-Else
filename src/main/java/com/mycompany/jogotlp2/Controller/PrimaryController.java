@@ -1,6 +1,13 @@
 
 package com.mycompany.jogotlp2.Controller;
 
+import Model.Comercio;
+import Model.Tempo;
+import Model.Fazenda;
+import Model.Inventario;
+
+import com.mycompany.jogotlp2.App;
+
 import javafx.animation.AnimationTimer;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
@@ -21,6 +28,7 @@ import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.TextAlignment;
 
+import java.io.IOException;
 import java.util.Random;
 
 public class PrimaryController {
@@ -43,6 +51,47 @@ public class PrimaryController {
     private double[] tamanho = new double[QUANTIDADE_PARTICULAS];
     private double[] opacidade = new double[QUANTIDADE_PARTICULAS];
 
+    // Abre a vila e inicializa os dados de um novo jogo
+    @FXML
+    private void abrirVila() {
+
+        try {
+
+            Inventario.novoJogo();
+            Fazenda.novoJogo();
+            Tempo.novoJogo();
+            Comercio.novoJogo();
+
+            App.setRoot("vila");
+
+        } catch (IOException e) {
+
+            e.printStackTrace();
+
+            Throwable causa = e;
+
+            while (causa.getCause() != null) {
+                causa = causa.getCause();
+            }
+
+            var detalhes = new javafx.scene.control.TextArea(
+                causa.toString() + "\n\n" + e.getMessage()
+            );
+
+            detalhes.setEditable(false);
+            detalhes.setWrapText(true);
+            detalhes.setPrefSize(700, 240);
+
+            Alert aviso = new Alert(Alert.AlertType.ERROR);
+
+            aviso.setTitle("Erro ao abrir a vila");
+            aviso.setHeaderText(null);
+            aviso.getDialogPane().setContent(detalhes);
+
+            aviso.showAndWait();
+        }
+    }
+
     @FXML
     public void initialize() {
 
@@ -59,12 +108,14 @@ public class PrimaryController {
         ImageView fundo = new ImageView(imagem);
         fundo.setPreserveRatio(false);
         fundo.setSmooth(false);
+
         fundo.fitWidthProperty().bind(root.widthProperty());
         fundo.fitHeightProperty().bind(root.heightProperty());
 
         criarParticulas();
 
         neblina = new Canvas();
+
         neblina.widthProperty().bind(root.widthProperty());
         neblina.heightProperty().bind(root.heightProperty());
 
@@ -90,18 +141,21 @@ public class PrimaryController {
 
         continuar.definirDesativado(true);
 
-        novoJogo.setAction(() ->
-            mostrarAviso("Novo Jogo", "Aqui começará sua aventura!")
-        );
+        // Ação do botão Novo Jogo
+        novoJogo.setAction(this::abrirVila);
 
         continuar.setAction(() ->
-            mostrarAviso("Continuar",
-                "Sistema de salvamento ainda não implementado.")
+            mostrarAviso(
+                "Continuar",
+                "Sistema de salvamento ainda não implementado."
+            )
         );
 
         configuracoes.setAction(() ->
-            mostrarAviso("Ranking",
-                "Aqui ficará o ranking do jogo.")
+            mostrarAviso(
+                "Ranking",
+                "Aqui ficará o ranking do jogo."
+            )
         );
 
         sair.setAction(() ->
@@ -109,19 +163,19 @@ public class PrimaryController {
         );
 
         VBox menu = new VBox(15);
+
         menu.getChildren().addAll(botoes);
         menu.setAlignment(Pos.CENTER);
         menu.setPadding(Insets.EMPTY);
         menu.setBackground(Background.EMPTY);
         menu.setBorder(Border.EMPTY);
 
-        // Lateral direita, abaixo da metade da tela
         // Posicionamento dos botões na lateral direita
         StackPane.setAlignment(menu, Pos.CENTER_RIGHT);
 
         StackPane.setMargin(menu, new Insets(
-            270,  // margem superior
-            250,   // margem direita
+            270,
+            250,
             0,
             0
         ));
@@ -158,6 +212,16 @@ public class PrimaryController {
 
         iniciarAnimacaoNeblina();
 
+        // Encerra a animação quando o menu deixa de existir na cena
+        root.sceneProperty().addListener(
+            (obs, cenaAnterior, cenaAtual) -> {
+
+                if (cenaAtual == null && animacaoNeblina != null) {
+                    animacaoNeblina.stop();
+                }
+            }
+        );
+
         root.requestFocus();
     }
 
@@ -187,12 +251,15 @@ public class PrimaryController {
                 for (int i = 0; i < QUANTIDADE_PARTICULAS; i++) {
 
                     particulaX[i] += velocidade[i];
+
                     particulaY[i] += Math.sin(
                         agora / 1_000_000_000.0 + i
                     ) * 0.12;
 
                     if (particulaX[i] > largura + tamanho[i]) {
+
                         particulaX[i] = -tamanho[i];
+
                         particulaY[i] = random.nextDouble() * altura;
                     }
                 }
@@ -254,12 +321,15 @@ public class PrimaryController {
         int anterior = selecionado;
 
         do {
+
             selecionado =
                 (selecionado + direcao + botoes.length)
                 % botoes.length;
 
-        } while (botoes[selecionado].estaDesativado()
-                && selecionado != anterior);
+        } while (
+            botoes[selecionado].estaDesativado()
+            && selecionado != anterior
+        );
 
         for (int i = 0; i < botoes.length; i++) {
             botoes[i].setSelected(i == selecionado);
@@ -269,14 +339,17 @@ public class PrimaryController {
     private void mostrarAviso(String titulo, String mensagem) {
 
         Alert alerta = new Alert(Alert.AlertType.INFORMATION);
+
         alerta.setTitle(titulo);
         alerta.setHeaderText(null);
         alerta.setContentText(mensagem);
+
         alerta.showAndWait();
 
         root.requestFocus();
     }
 
+    // Classe responsável pelos botões personalizados em pixel art
     private class PixelButton extends Canvas {
 
         private final String texto;
@@ -321,9 +394,10 @@ public class PrimaryController {
 
             this.disabled = desativado;
 
-            setCursor(desativado
-                ? javafx.scene.Cursor.DEFAULT
-                : javafx.scene.Cursor.HAND
+            setCursor(
+                desativado
+                    ? javafx.scene.Cursor.DEFAULT
+                    : javafx.scene.Cursor.HAND
             );
 
             desenhar();
@@ -334,7 +408,9 @@ public class PrimaryController {
         }
 
         void setSelected(boolean selected) {
+
             this.selected = selected;
+
             desenhar();
         }
 
@@ -355,14 +431,17 @@ public class PrimaryController {
             Color borda;
 
             if (disabled) {
+
                 fundo = Color.rgb(48, 49, 65);
                 borda = Color.GRAY;
 
             } else if (selected) {
+
                 fundo = Color.rgb(112, 91, 155);
                 borda = Color.rgb(255, 231, 174);
 
             } else {
+
                 fundo = Color.rgb(48, 48, 76);
                 borda = Color.rgb(156, 139, 193);
             }
@@ -391,9 +470,11 @@ public class PrimaryController {
             gc.fillRect(244, 27, 4, 7);
 
             // Texto
-            gc.setFill(disabled
-                ? Color.GRAY
-                : Color.rgb(255, 243, 216));
+            gc.setFill(
+                disabled
+                    ? Color.GRAY
+                    : Color.rgb(255, 243, 216)
+            );
 
             gc.setFont(Font.font(
                 "Monospaced",
@@ -403,10 +484,12 @@ public class PrimaryController {
 
             gc.setTextAlign(TextAlignment.CENTER);
             gc.setTextBaseline(VPos.CENTER);
+
             gc.fillText(texto, 125, 23);
 
             // Indicador de seleção
             if (selected && !disabled) {
+
                 gc.setFill(Color.rgb(255, 236, 178));
                 gc.fillRect(13, 21, 4, 4);
             }
