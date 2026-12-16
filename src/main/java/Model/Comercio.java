@@ -4,9 +4,9 @@ public final class Comercio {
 
     private static final int PRECO_ALIMENTO = 5;
 
-    private static int alimentosVendidos = 0;
+    static int alimentosVendidos = 0;
 
-    private static int faturamentoTotal = 0;
+    static int faturamentoTotal = 0;
 
     private Comercio() {
     }

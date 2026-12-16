@@ -1,5 +1,6 @@
 package com.mycompany.jogotlp2.Controller;
 
+import Model.Salvamento;
 import Model.Celeiro;
 import javafx.scene.control.ChoiceDialog;
 import java.util.Arrays;
@@ -3681,6 +3682,23 @@ private void iniciarDescanso() {
         Tempo.avancarDia();
 
         atualizarDia();
+        
+        // SALVAMENTO AUTOMÁTICO
+
+boolean salvou = true;
+
+try {
+
+    Salvamento.salvar();
+
+    System.out.println("Partida salva com sucesso!");
+
+} catch (IOException e) {
+
+    salvou = false;
+
+    e.printStackTrace();
+}
 
         // MOSTRAR O NOVO DIA
 
@@ -3688,9 +3706,14 @@ private void iniciarDescanso() {
                 "Dia " + Tempo.getDiaAtual()
         );
 
-        mensagemNovoDia.setText(
-                obterMensagemNovoDia()
-        );
+       mensagemNovoDia.setText(
+
+        obterMensagemNovoDia()
+
+        + (salvou
+            ? "\nPartida salva."
+            : "\nErro ao salvar a partida.")
+);
 
         // AGUARDAR ANTES DE RETORNAR
 

@@ -2,7 +2,7 @@ package Model;
 
 public final class Tempo {
 
-    private static int diaAtual = 1;
+    static int diaAtual = 1;
 
     private Tempo() {
     }
@@ -23,7 +23,6 @@ public final class Tempo {
         // CRESCIMENTO DOS CULTIVOS
 
         Fazenda.avancarCultivos();
-        Celeiro.amanhecer();
 
         // FUTURAMENTE:
         // Recuperação de energia

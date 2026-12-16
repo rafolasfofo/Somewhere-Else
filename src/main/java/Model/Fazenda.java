@@ -30,13 +30,13 @@ public final class Fazenda {
 
     // SISTEMA DE ÁGUA
 
-private static int capacidadeBalde = 5;
+static int capacidadeBalde = 5;
 
 // ESTATÍSTICAS DA AGRICULTURA
 
-private static int totalColheitas = 0;
+static int totalColheitas = 0;
 
-private static int alimentosProduzidos = 0;
+static int alimentosProduzidos = 0;
 
 // SISTEMA DE AGRICULTURA
 
@@ -86,7 +86,7 @@ public enum Estrutura {
 
 // ESTRUTURAS RESTAURADAS
 
-private static final EnumSet<Estrutura> restauradas =
+static final EnumSet<Estrutura> restauradas =
         EnumSet.noneOf(Estrutura.class);
 
     // CONSULTAR MAPA
@@ -416,7 +416,5 @@ public static int getAlimentosProduzidos() {
     totalColheitas = 0;
 
     alimentosProduzidos = 0;
-    
-    Celeiro.novoJogo();
 }
 }

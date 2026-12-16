@@ -2,11 +2,11 @@ package Model;
 
 public class Canteiro {
 
-    private Cultivo cultivo;
+    Cultivo cultivo;
 
-    private int diasCrescidos;
+    int diasCrescidos;
 
-    private boolean regado;
+    boolean regado;
 
     // INICIALIZAÇÃO
 
