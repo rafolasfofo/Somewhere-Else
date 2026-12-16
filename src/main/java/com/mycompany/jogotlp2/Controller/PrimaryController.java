@@ -1,6 +1,7 @@
 
 package com.mycompany.jogotlp2.Controller;
 
+import Model.Partida;
 import Model.Salvamento;
 import Model.Comercio;
 import Model.Tempo;
@@ -56,8 +57,7 @@ public class PrimaryController {
 Fazenda.novoJogo();
 Tempo.novoJogo();
 Comercio.novoJogo();
-
-App.setRoot("vila");
+Partida.novoJogo();
 
         App.setRoot("vila");
     } catch (IOException e) {
@@ -118,53 +118,116 @@ aviso.showAndWait();
         PixelButton novoJogo = new PixelButton("NOVO JOGO");
         PixelButton continuar = new PixelButton("CONTINUAR");
         PixelButton configuracoes = new PixelButton("RANKING");
+        PixelButton creditos = new PixelButton("CRÉDITOS");
         PixelButton sair = new PixelButton("SAIR");
 
         botoes = new PixelButton[]{
-            novoJogo,
-            continuar,
-            configuracoes,
-            sair
-        };
+    novoJogo,
+    continuar,
+    configuracoes,
+    creditos,
+    sair
+};
 
         continuar.definirDesativado(
         !Salvamento.existe()
 );
 
-        novoJogo.setAction(this::abrirVila);
+        novoJogo.setAction(() -> {
+
+    try {
+
+        App.setRoot("upgrades");
+
+    } catch (IOException e) {
+
+        e.printStackTrace();
+
+        mostrarAviso(
+            "Erro",
+            "Não foi possível abrir os upgrades."
+        );
+    }
+});
 
        continuar.setAction(this::continuarJogo);
 
-        configuracoes.setAction(() ->
-            mostrarAviso("Ranking",
-                "Aqui ficará o ranking do jogo.")
-        );
+        configuracoes.setAction(() -> {
 
+    try {
+
+        App.setRoot("ranking");
+
+    } catch (IOException e) {
+
+        e.printStackTrace();
+
+        mostrarAviso(
+                "Erro",
+                "Não foi possível abrir o ranking."
+        );
+    }
+});
+
+        creditos.setAction(() -> {
+
+    try {
+
+        App.setRoot("creditos");
+
+    } catch (IOException e) {
+
+        e.printStackTrace();
+
+        mostrarAviso(
+                "Erro",
+                "Não foi possível abrir os créditos."
+        );
+    }
+});
+        
         sair.setAction(() ->
             javafx.application.Platform.exit()
         );
 
-        VBox menu = new VBox(15);
-        menu.getChildren().addAll(botoes);
-        menu.setAlignment(Pos.CENTER);
-        menu.setPadding(Insets.EMPTY);
-        menu.setBackground(Background.EMPTY);
-        menu.setBorder(Border.EMPTY);
+        // MENU PRINCIPAL
 
-        // Lateral direita, abaixo da metade da tela
-        // Posicionamento dos botões na lateral direita
-        StackPane.setAlignment(menu, Pos.CENTER_RIGHT);
+VBox menu = new VBox(8);
 
-        StackPane.setMargin(menu, new Insets(
-            270,  // margem superior
-            250,   // margem direita
-            0,
-            0
-        ));
+menu.getChildren().addAll(botoes);
 
-        menu.setMaxWidth(250);
-        menu.setPrefWidth(250);
-        menu.setTranslateY(65);
+menu.setAlignment(Pos.CENTER);
+
+menu.setMaxSize(
+        VBox.USE_PREF_SIZE,
+        VBox.USE_PREF_SIZE
+);
+
+StackPane.setAlignment(menu, Pos.CENTER);
+
+// POSIÇÃO HORIZONTAL
+
+menu.translateXProperty().bind(
+        root.widthProperty().multiply(0.275)
+);
+
+// POSIÇÃO VERTICAL
+
+menu.translateYProperty().bind(
+        root.heightProperty().multiply(0.25)
+);
+
+// AJUSTE AUTOMÁTICO DO TAMANHO
+
+var escala = javafx.beans.binding.Bindings.min(
+        1.0,
+        root.heightProperty()
+            .multiply(0.40)
+            .divide(menu.prefHeight(-1))
+);
+
+menu.scaleXProperty().bind(escala);
+menu.scaleYProperty().bind(escala);
 
         // Ordem das camadas: imagem, neblina e botões
         root.getChildren().setAll(fundo, neblina, menu);

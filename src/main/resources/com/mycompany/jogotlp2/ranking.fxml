@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.mycompany.jogotlp2.Controller.RankingController"
+      alignment="CENTER"
+      spacing="18"
+
+      style="-fx-background-color: #171323;
+             -fx-padding: 24;
+             -fx-base: #382d49;">
+
+    <Label text="Ranking da fazenda"
+
+           style="-fx-font-size: 30;
+                  -fx-font-family: Georgia;
+                  -fx-text-fill: #f5d28b;
+                  -fx-font-weight: bold;"/>
+
+    <Label fx:id="status"
+
+           text="Buscando recordes..."
+
+           style="-fx-text-fill: #d8c5a2;
+                  -fx-font-size: 16;"/>
+
+    <TableView fx:id="tabela"
+
+               maxWidth="600"
+
+               prefHeight="340"
+
+               fixedCellSize="30"
+
+               style="-fx-border-color: #806695;
+                      -fx-border-width: 2;
+                      -fx-font-size: 15;"/>
+
+    <HBox alignment="CENTER"
+          spacing="16">
+
+        <Button fx:id="exportar"
+
+                text="Exportar CSV"
+
+                onAction="#salvar"
+
+                disable="true"
+
+                style="-fx-background-color: #493658;
+                       -fx-text-fill: #f5d28b;
+                       -fx-font-size: 16;
+                       -fx-padding: 12 28 12 28;
+                       -fx-cursor: hand;"/>
+
+        <Button text="Voltar ao menu"
+
+                onAction="#voltar"
+
+                style="-fx-background-color: #493658;
+                       -fx-text-fill: #f5d28b;
+                       -fx-font-size: 16;
+                       -fx-padding: 12 28 12 28;
+                       -fx-cursor: hand;"/>
+
+    </HBox>
+
+</VBox>
