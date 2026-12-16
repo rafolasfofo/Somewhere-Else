@@ -207,6 +207,14 @@ desenharMapa(agora);
          atualizarProgressoFazenda();
          atualizarDia();
          
+         // CONFIGURAR MENU DA CASA
+
+botaoDormir.setText("Gerenciar casa");
+
+botaoDormir.setOnAction(
+        evento -> gerenciarCasa()
+);
+         
          // CONFIGURAR SELEÇÃO DE CULTIVOS
 
 seletorCultivo.getItems().setAll(
@@ -442,28 +450,29 @@ if (tecla == KeyCode.I) {
         double largura = mapa.getWidth();
         double altura = mapa.getHeight();
 
-        if (largura <= 0 || altura <= 130) {
+        if (largura <= 0 || altura <= 150) {
             return;
         }
 
         g.setFill(Color.web("#100e1c"));
         g.fillRect(0, 0, largura, altura);
 
-        double escala = Math.min(
-                largura / larguraMapa,
-                (altura - 130) / alturaMapa
-        );
+      double escala = Math.min(
+        largura / larguraMapa,
+        (altura - 150) / alturaMapa
+);
 
         double deslocamentoX =
                 (largura - larguraMapa * escala) / 2;
 
         double deslocamentoY =
-                130 + (altura - 130 - alturaMapa * escala) / 2;
+        120 + (altura - 150 - alturaMapa * escala) / 2;
 
         g.save();
 
         g.translate(deslocamentoX, deslocamentoY);
         g.scale(escala, escala);
+        paisagem(g);
 
         // Desenha o terreno
 
@@ -478,17 +487,7 @@ if (tecla == KeyCode.I) {
 
                 char bloco = terreno[linha].charAt(coluna);
 
-                desenharGrama(g, x, y);
-
                 switch (bloco) {
-
-                    case '#':
-                        desenharArvore(g, x, y);
-                        break;
-
-                    case '=':
-                        desenharCaminho(g, x, y);
-                        break;
 
                   case 'P':
 
@@ -558,9 +557,13 @@ desenharConstrucao(
 
 desenharAnimais(g, agora);
 
-        desenharJogador(g, agora);
+      desenharJogador(g, agora);
 
-        g.restore();
+folhas(g, agora);
+
+g.restore();
+
+barras(g, largura, altura);
     }
 
     // GRAMA E VEGETAÇÃO
@@ -2909,6 +2912,17 @@ private void atualizarCanteiro() {
 
     if (canteiro.prontoParaColher()) {
 
+        descricaoInteracao.setText(
+
+        cultivo.getNome()
+
+        + " · +"
+
+        + cultivo.getProducao()
+
+        + " alimentos"
+);
+        
     configurarAcao("Colher");
 
     mostrarResultado(
@@ -3923,6 +3937,10 @@ private void iniciarDescanso() {
 
         atualizarDia();
         
+        // ACONTECIMENTO DA NOITE
+
+String acontecimento = Casa.amanhecer();
+        
         // SALVAMENTO AUTOMÁTICO
 
 boolean salvou = true;
@@ -3942,18 +3960,15 @@ try {
 
         // MOSTRAR O NOVO DIA
 
-        textoNovoDia.setText(
-                "Dia " + Tempo.getDiaAtual()
-        );
+        mensagemNovoDia.setText(
 
-       mensagemNovoDia.setText(
-
-        obterMensagemNovoDia()
+        acontecimento
 
         + (salvou
-            ? "\nPartida salva."
-            : "\nErro ao salvar a partida.")
+                ? "\nPartida salva."
+                : "\nErro ao salvar a partida.")
 );
+
 
         // AGUARDAR ANTES DE RETORNAR
 
@@ -4323,6 +4338,314 @@ private void irrigarPlantacao() {
     }
 
     painelInteracao.setVisible(true);
+}
+
+// FUNDO PERMANENTE DA FAZENDA
+
+private javafx.scene.image.Image fundo;
+
+// PAISAGEM DA FAZENDA
+
+private void paisagem(GraphicsContext g) {
+
+    if (fundo == null) {
+
+        Canvas base = new Canvas(
+                larguraMapa,
+                alturaMapa
+        );
+
+        GraphicsContext p =
+                base.getGraphicsContext2D();
+
+        Random r = new Random(42);
+
+        // GRAMA
+
+        p.setFill(Color.web("#466743"));
+
+        p.fillRect(
+                0, 0,
+                larguraMapa,
+                alturaMapa
+        );
+
+        // TEXTURA DO GRAMADO
+
+        for (int i = 0; i < 4200; i++) {
+
+            int x = r.nextInt(larguraMapa);
+            int y = r.nextInt(alturaMapa);
+
+            p.setFill(
+
+                    i % 2 == 0
+
+                    ? Color.web("#547848")
+
+                    : Color.web("#385a3c")
+            );
+
+            p.fillRect(x, y, 3, 2);
+
+            if (i % 5 == 0) {
+
+                p.fillRect(
+                        x + 3,
+                        y - 3,
+                        2, 4
+                );
+            }
+        }
+
+        // DECORAÇÃO DO MAPA
+
+        for (int l = 0; l < terreno.length; l++) {
+
+            for (int c = 0;
+                    c < terreno[l].length();
+                    c++) {
+
+                int x = c * TILE;
+                int y = l * TILE;
+
+                char b = terreno[l].charAt(c);
+
+                // CAMINHOS
+
+                if (b == '=') {
+
+                    desenharCaminho(p, x, y);
+                }
+
+                // PINHEIROS
+
+                if (b == '#') {
+
+                    int h = 25 + r.nextInt(10);
+
+                    // SOMBRA
+
+                    p.setFill(Color.web("#284532"));
+
+                    p.fillOval(
+                            x + 2,
+                            y + 29,
+                            36, 11
+                    );
+
+                    // TRONCO
+
+                    p.setFill(Color.web("#583c2c"));
+
+                    p.fillRect(
+                            x + 17,
+                            y + 28,
+                            6, 10
+                    );
+
+                    // CAMADAS DE FOLHAS
+
+                    for (int k = 0; k < 3; k++) {
+
+                        int a = 17 - 4 * k;
+
+                        int t = y + 32
+                                - k * (h / 4);
+
+                        p.setFill(
+                                Color.web("#153e32")
+                        );
+
+                        p.fillRect(
+                                x + 20 - a,
+                                t - 7,
+                                2 * a,
+                                7
+                        );
+
+                        p.setFill(
+
+                                k == 2
+
+                                ? Color.web("#518552")
+
+                                : Color.web("#286343")
+                        );
+
+                        p.fillRect(
+                                x + 23 - a,
+                                t - 11,
+                                2 * a - 6,
+                                7
+                        );
+
+                        p.fillRect(
+                                x + 26 - a,
+                                t - 15,
+                                2 * a - 12,
+                                5
+                        );
+                    }
+                }
+
+                // FLORES DECORATIVAS
+
+                if (b == '.' && r.nextInt(4) == 0) {
+
+                    for (int j = 0; j < 4; j++) {
+
+                        int u = x + 6 + r.nextInt(28);
+
+                        int v = y + 5 + r.nextInt(26);
+
+                        p.setFill(
+
+                                j == 0
+
+                                ? Color.PINK
+
+                                : Color.CORNSILK
+                        );
+
+                        p.fillRect(u - 3, v - 1, 6, 2);
+
+                        p.fillRect(u - 1, v - 3, 2, 6);
+
+                        p.setFill(Color.ORANGE);
+
+                        p.fillRect(u - 1, v - 1, 2, 2);
+                    }
+                }
+            }
+        }
+
+        fundo = base.snapshot(null, null);
+    }
+
+    g.setImageSmoothing(false);
+
+    g.drawImage(fundo, 0, 0);
+}
+
+// FOLHAS TRANSPORTADAS PELO VENTO
+
+private void folhas(GraphicsContext g, long agora) {
+
+    double t = agora / 1e9;
+
+    g.setFill(Color.web("#f4ca68", 0.72));
+
+    for (int i = 0; i < 16; i++) {
+
+        double x = (
+
+                t * 17
+
+                + i * 137
+
+                + 8 * Math.sin(t + i)
+
+        ) % larguraMapa;
+
+        double y = (
+
+                t * 11
+
+                + i * 83
+
+        ) % alturaMapa;
+
+        g.fillRect(
+                (int) x,
+                (int) y,
+                4, 2
+        );
+    }
+}
+
+// BARRAS DE INFORMAÇÕES
+
+private void barras(
+        GraphicsContext g,
+        double w,
+        double h) {
+
+    g.save();
+
+    g.setTextAlign(
+            javafx.scene.text.TextAlignment.CENTER
+    );
+
+    g.setFont(
+            javafx.scene.text.Font.font("System", 14)
+    );
+
+    // RECURSOS
+
+    g.setFill(Color.web("#ffdb94"));
+
+    g.fillText(
+
+            "Moedas  "
+
+            + Inventario.quantidade(
+                    Inventario.Item.MOEDA
+            )
+
+            + "     •     Materiais  "
+
+            + Inventario.quantidade(
+                    Inventario.Item.MATERIAL
+            )
+
+            + "     •     Alimentos  "
+
+            + Inventario.quantidade(
+                    Inventario.Item.ALIMENTO
+            )
+
+            + "     •     Sementes  "
+
+            + Inventario.quantidade(
+                    Inventario.Item.SEMENTE
+            )
+
+            + "     •     Água  "
+
+            + Fazenda.getAgua()
+
+            + "/"
+
+            + Fazenda.getCapacidadeBalde(),
+
+            w / 2,
+            109,
+            w - 370
+    );
+
+    // COMANDOS
+
+    g.setFill(Color.web("#ded5ec"));
+
+    g.fillText(
+
+            "WASD ou setas · Andar      "
+
+            + "E · Interagir      "
+
+            + "I · Inventário      "
+
+            + "R · Regar      "
+
+            + "Esc · Fechar",
+
+            w / 2,
+            h - 10,
+            w - 20
+    );
+
+    g.restore();
 }
 
 // RETORNAR À VILA

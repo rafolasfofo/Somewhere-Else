@@ -32,6 +32,10 @@ public final class Fazenda {
 
 static int capacidadeBalde = 5;
 
+// MELHORIAS DA OFICINA
+
+static boolean regadorMelhorado = false;
+
 // ESTATÍSTICAS DA AGRICULTURA
 
 static int totalColheitas = 0;
@@ -401,6 +405,83 @@ public static int getAlimentosProduzidos() {
     return alimentosProduzidos;
 }
 
+// MELHORAR BALDE
+
+public static boolean melhorarBalde() {
+
+    if (!estaRestaurada(Estrutura.OFICINA)
+            || capacidadeBalde >= 10) {
+
+        return false;
+    }
+
+    if (!Inventario.possui(Inventario.Item.MATERIAL, 3)
+            || !Inventario.possui(Inventario.Item.MOEDA, 20)) {
+
+        return false;
+    }
+
+    Inventario.remover(Inventario.Item.MATERIAL, 3);
+    Inventario.remover(Inventario.Item.MOEDA, 20);
+
+    capacidadeBalde = 10;
+
+    return true;
+}
+
+// FABRICAR REGADOR
+
+public static boolean fabricarRegador() {
+
+    if (!estaRestaurada(Estrutura.OFICINA)
+            || regadorMelhorado) {
+
+        return false;
+    }
+
+    if (!Inventario.possui(Inventario.Item.MATERIAL, 5)
+            || !Inventario.possui(Inventario.Item.MOEDA, 40)) {
+
+        return false;
+    }
+
+    Inventario.remover(Inventario.Item.MATERIAL, 5);
+    Inventario.remover(Inventario.Item.MOEDA, 40);
+
+    regadorMelhorado = true;
+
+    return true;
+}
+
+// CONSULTAR REGADOR
+
+public static boolean possuiRegador() {
+
+    return regadorMelhorado;
+}
+
+// IRRIGAÇÃO COLETIVA
+
+public static int regarTodos() {
+
+    if (!regadorMelhorado) {
+
+        return 0;
+    }
+
+    int quantidade = 0;
+
+    for (Canteiro canteiro : canteiros) {
+
+        if (canteiro.regar()) {
+
+            quantidade++;
+        }
+    }
+
+    return quantidade;
+}
+
     // REINICIAR A FAZENDA
 
    public static void novoJogo() {
@@ -408,6 +489,8 @@ public static int getAlimentosProduzidos() {
     terreno = MAPA_INICIAL.clone();
 
     capacidadeBalde = 5;
+    
+    regadorMelhorado = false;
 
     restauradas.clear();
 
@@ -416,5 +499,8 @@ public static int getAlimentosProduzidos() {
     totalColheitas = 0;
 
     alimentosProduzidos = 0;
+    
+    Celeiro.novoJogo();
+Casa.novoJogo();
 }
 }

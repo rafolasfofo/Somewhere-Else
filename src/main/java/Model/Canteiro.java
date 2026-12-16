@@ -144,22 +144,33 @@ public class Canteiro {
 
     public int colher() {
 
-        if (!prontoParaColher()) {
-
-            return 0;
-        }
-
-        int quantidade = cultivo.getProducao();
-
-        Inventario.adicionar(
-                Inventario.Item.ALIMENTO,
-                quantidade
-        );
-
-        limpar();
-
-        return quantidade;
+    if (!prontoParaColher()) {
+        return 0;
     }
+
+    int quantidade = cultivo.getProducao();
+
+    Inventario.adicionar(
+            Inventario.Item.ALIMENTO,
+            quantidade
+    );
+
+    int sementes = (
+            cultivo == Cultivo.BATATA
+            || cultivo == Cultivo.ABOBORA
+    ) ? 2 : 1;
+
+    Inventario.adicionar(
+            Inventario.Item.SEMENTE,
+            sementes
+    );
+
+    Fazenda.registrarColheita(quantidade);
+
+    limpar();
+
+    return quantidade;
+}
 
     // ESTÁGIO VISUAL DA PLANTA
 
