@@ -1,5 +1,6 @@
 package com.mycompany.jogotlp2.Controller;
 
+import Model.Casa;
 import Model.Salvamento;
 import Model.Celeiro;
 import javafx.scene.control.ChoiceDialog;
@@ -286,6 +287,17 @@ seletorCultivo.valueProperty().addListener(
 
         return;
     }
+    
+    // IRRIGAÇÃO COLETIVA
+
+if (tecla == KeyCode.R) {
+
+    irrigarPlantacao();
+
+    evento.consume();
+
+    return;
+}
 
     // ABRIR INVENTÁRIO
 
@@ -2662,6 +2674,16 @@ boolean ehCasa = estrutura == Estrutura.CASA;
 botaoDormir.setVisible(ehCasa);
 botaoDormir.setManaged(ehCasa);
 
+// OFICINA RESTAURADA
+
+if (estrutura == Estrutura.OFICINA
+        && Fazenda.estaRestaurada(Estrutura.OFICINA)) {
+
+    atualizarPainelOficina();
+
+    return;
+}
+
 // CELEIRO RESTAURADO
 
 if (estrutura == Estrutura.CELEIRO
@@ -3480,19 +3502,25 @@ case 'V':
 
     break;
 
-case 'C':
-case 'F':
+// OFICINA
+
 case 'O':
 
-            Estrutura estrutura =
-                    identificarEstrutura(localInteracao);
+    if (Fazenda.estaRestaurada(Estrutura.OFICINA)) {
 
-            if (estrutura != null) {
+        gerenciarOficina();
 
-                restaurarEstrutura(estrutura);
-            }
+    } else {
 
-            break;
+        restaurarEstrutura(Estrutura.OFICINA);
+    }
+
+    break;
+
+// OUTRAS CONSTRUÇÕES
+
+case 'C':
+case 'F':
 
         default:
 
@@ -3586,6 +3614,218 @@ private void atualizarProgressoFazenda() {
             );
 
             break;
+    }
+}
+
+// GERENCIAMENTO DA CASA
+
+private void gerenciarCasa() {
+
+    List<String> opcoes = Arrays.asList(
+
+            "Dormir até amanhã",
+
+            "Abrir diário",
+
+            "Acessar baú",
+
+            "Salvar partida"
+    );
+
+    ChoiceDialog<String> janela =
+            new ChoiceDialog<>(
+                    opcoes.get(0),
+                    opcoes
+            );
+
+    janela.initOwner(
+            fazenda.getScene().getWindow()
+    );
+
+    janela.setTitle("Casa herdada");
+
+    janela.setHeaderText(
+
+            "Dia " + Tempo.getDiaAtual()
+
+            + "\n\nO que deseja fazer?"
+    );
+
+    janela.setContentText("Escolha uma ação:");
+
+    janela.showAndWait().ifPresent(opcao -> {
+
+        switch (opcoes.indexOf(opcao)) {
+
+            case 0:
+
+                confirmarDescanso();
+
+                break;
+
+            case 1:
+
+                abrirDiario();
+
+                break;
+
+            case 2:
+
+                abrirBau();
+
+                break;
+
+            case 3:
+
+                salvarManualmente();
+
+                break;
+        }
+    });
+}
+
+// DIÁRIO DO PROTAGONISTA
+
+private void abrirDiario() {
+
+    Alert janela = new Alert(
+            Alert.AlertType.INFORMATION
+    );
+
+    janela.initOwner(
+            fazenda.getScene().getWindow()
+    );
+
+    janela.setTitle("Diário do protagonista");
+
+    janela.setHeaderText(
+            "Dia " + Tempo.getDiaAtual()
+    );
+
+    janela.setContentText(
+
+            "PROGRESSO DA FAZENDA"
+
+            + "\n\nEstruturas restauradas: "
+
+            + Fazenda.quantidadeRestauradas()
+
+            + " / "
+
+            + Estrutura.values().length
+
+            + "\nColheitas realizadas: "
+
+            + Fazenda.getTotalColheitas()
+
+            + "\nAlimentos produzidos: "
+
+            + Fazenda.getAlimentosProduzidos()
+
+            + "\nAnimais: "
+
+            + Celeiro.total()
+
+            + "\nFaturamento agrícola: "
+
+            + Comercio.getFaturamentoTotal()
+
+            + " moedas"
+
+            + "\n\nÚLTIMOS ACONTECIMENTOS\n\n"
+
+            + Casa.ler()
+    );
+
+    janela.getDialogPane().setPrefWidth(500);
+
+    janela.showAndWait();
+}
+
+// BAÚ DA CASA
+
+private void abrirBau() {
+
+    List<String> opcoes = Arrays.asList(
+
+            "Guardar alimento",
+            "Guardar semente",
+            "Guardar material",
+            "Guardar artefato",
+
+            "Retirar alimento",
+            "Retirar semente",
+            "Retirar material",
+            "Retirar artefato"
+    );
+
+    String resultado = "";
+
+    while (true) {
+
+        ChoiceDialog<String> janela =
+                new ChoiceDialog<>(
+                        opcoes.get(0),
+                        opcoes
+                );
+
+        janela.initOwner(
+                fazenda.getScene().getWindow()
+        );
+
+        janela.setTitle("Baú da casa");
+
+        janela.setHeaderText(
+
+                Casa.estoque()
+
+                + "\n"
+
+                + resultado
+        );
+
+        janela.setContentText("Escolha uma ação:");
+
+        String escolha = janela.showAndWait()
+                .orElse(null);
+
+        if (escolha == null) {
+
+            break;
+        }
+
+        int indice = opcoes.indexOf(escolha);
+
+        boolean guardar = indice < 4;
+
+        resultado = Casa.mover(
+                indice % 4,
+                guardar
+        );
+    }
+}
+
+// SALVAMENTO MANUAL
+
+private void salvarManualmente() {
+
+    try {
+
+        Salvamento.salvar();
+
+        mostrarResultado(
+                "Partida salva com sucesso!",
+                true
+        );
+
+    } catch (IOException e) {
+
+        e.printStackTrace();
+
+        mostrarResultado(
+                "Não foi possível salvar a partida.",
+                false
+        );
     }
 }
 
@@ -3798,6 +4038,142 @@ private String obterMensagemNovoDia() {
     ];
 }
 
+// GERENCIAMENTO DA OFICINA
+
+private void gerenciarOficina() {
+
+    List<String> opcoes = Arrays.asList(
+
+            "Melhorar balde - 3 materiais e 20 moedas",
+
+            "Fabricar regador - 5 materiais e 40 moedas"
+    );
+
+    ChoiceDialog<String> janela =
+            new ChoiceDialog<>(
+                    opcoes.get(0),
+                    opcoes
+            );
+
+    janela.initOwner(
+            fazenda.getScene().getWindow()
+    );
+
+    janela.setTitle("Oficina");
+
+    janela.setHeaderText(
+
+            "Recursos disponíveis"
+
+            + "\n\nMateriais: "
+
+            + Inventario.quantidade(
+                    Inventario.Item.MATERIAL
+            )
+
+            + "\nMoedas: "
+
+            + Inventario.quantidade(
+                    Inventario.Item.MOEDA
+            )
+
+            + "\n\nCapacidade do balde: "
+
+            + Fazenda.getCapacidadeBalde()
+
+            + "\nRegador aprimorado: "
+
+            + (Fazenda.possuiRegador() ? "Sim" : "Não")
+    );
+
+    janela.setContentText("Escolha uma melhoria:");
+
+    janela.showAndWait().ifPresent(opcao -> {
+
+        int indice = opcoes.indexOf(opcao);
+
+        boolean sucesso;
+
+        String mensagem;
+
+        if (indice == 0) {
+
+            if (Fazenda.getCapacidadeBalde() >= 10) {
+
+                mostrarResultado(
+                        "Seu balde já está melhorado.",
+                        false
+                );
+
+                return;
+            }
+
+            sucesso = Fazenda.melhorarBalde();
+
+            mensagem = "Balde melhorado para 10 unidades!";
+
+        } else {
+
+            if (Fazenda.possuiRegador()) {
+
+                mostrarResultado(
+                        "Você já possui o regador aprimorado.",
+                        false
+                );
+
+                return;
+            }
+
+            sucesso = Fazenda.fabricarRegador();
+
+            mensagem = "Regador fabricado com sucesso!";
+        }
+
+        atualizarPainelOficina();
+
+        if (sucesso) {
+
+            mostrarResultado(mensagem, true);
+
+        } else {
+
+            mostrarResultado(
+                    "Recursos insuficientes.",
+                    false
+            );
+        }
+    });
+}
+
+// INTERFACE DA OFICINA
+
+private void atualizarPainelOficina() {
+
+    tituloInteracao.setText("Oficina");
+
+    descricaoInteracao.setText(
+
+            "A bancada está pronta para utilização."
+
+            + "\n\nCapacidade do balde: "
+
+            + Fazenda.getCapacidadeBalde()
+
+            + "\nRegador aprimorado: "
+
+            + (Fazenda.possuiRegador() ? "Sim" : "Não")
+
+            + "\n\nMelhore suas ferramentas para facilitar "
+            + "o trabalho na propriedade."
+
+            + (Fazenda.possuiRegador()
+                    ? "\n\nPressione R para irrigar os canteiros."
+                    : "")
+    );
+
+    configurarAcao("Fabricar ferramentas");
+}
+
 // GERENCIAMENTO DO CELEIRO
 
 private void gerenciarCeleiro() {
@@ -3885,6 +4261,68 @@ private void atualizarPainelCeleiro() {
     );
 
     configurarAcao("Gerenciar animais");
+}
+
+// UTILIZAR REGADOR APRIMORADO
+
+private void irrigarPlantacao() {
+
+    teclas.clear();
+
+    caminhando = false;
+
+    limparAcoes();
+
+    interacaoAberta = true;
+
+    avisoInteracao.setVisible(false);
+
+    tituloInteracao.setText("Irrigação coletiva");
+
+    if (!Fazenda.possuiRegador()) {
+
+        descricaoInteracao.setText(
+                "Você precisa fabricar o regador "
+                + "aprimorado na oficina."
+        );
+
+    } else if (Fazenda.getAgua() <= 0) {
+
+        descricaoInteracao.setText(
+                "Seu balde está vazio.\n\n"
+                + "Busque água no poço."
+        );
+
+    } else {
+
+        int quantidade = Fazenda.regarTodos();
+
+        if (quantidade > 0) {
+
+            descricaoInteracao.setText(
+
+                    "Canteiros irrigados: "
+
+                    + quantidade
+
+                    + "\n\nÁgua restante: "
+
+                    + Fazenda.getAgua()
+
+                    + " / "
+
+                    + Fazenda.getCapacidadeBalde()
+            );
+
+        } else {
+
+            descricaoInteracao.setText(
+                    "Nenhum canteiro precisa de água."
+            );
+        }
+    }
+
+    painelInteracao.setVisible(true);
 }
 
 // RETORNAR À VILA

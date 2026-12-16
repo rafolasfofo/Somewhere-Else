@@ -118,6 +118,20 @@ public final class Salvamento {
 
                 s.writeInt(n);
             }
+            // SALVAR REGADOR APRIMORADO
+
+s.writeBoolean(Fazenda.regadorMelhorado);
+
+// SALVAR DADOS DA CASA
+
+s.writeByte(14);
+
+for (int quantidade : Casa.bau) {
+
+    s.writeInt(quantidade);
+}
+
+s.writeUTF(Casa.diario);
         }
 
         // SUBSTITUIR O SALVAMENTO ANTERIOR
@@ -253,11 +267,53 @@ public final class Salvamento {
                 d[i] = s.readInt();
             }
 
-            if (d[6] < 0 || d[6] > total
-                    || s.read() != -1) {
+           // CARREGAR REGADOR
+// Salvamentos antigos começam sem a melhoria
 
-                throw new IOException("Dados inválidos.");
-            }
+// CARREGAR REGADOR
+
+int valorRegador = s.read();
+
+boolean regadorSalvo = valorRegador == 1;
+
+// CARREGAR DADOS DA CASA
+
+int marca = s.read();
+
+int[] bauSalvo = new int[4];
+
+String diarioSalvo = "";
+
+if (marca == 14) {
+
+    for (int i = 0; i < 4; i++) {
+
+        bauSalvo[i] = s.readInt();
+
+        if (bauSalvo[i] < 0) {
+
+            throw new IOException("Baú inválido.");
+        }
+    }
+
+    diarioSalvo = s.readUTF();
+
+} else if (marca != -1) {
+
+    throw new IOException("Versão inválida.");
+}
+
+// VALIDAR SALVAMENTO
+
+if (valorRegador > 1
+        || d[6] < 0
+        || d[6] > total
+        || s.read() != -1) {
+
+    throw new IOException("Dados inválidos.");
+}
+        
+
 
             // APLICAR DADOS CARREGADOS
 
@@ -321,6 +377,12 @@ public final class Salvamento {
             Celeiro.leite = d[9];
 
             Celeiro.la = d[10];
+            
+            Fazenda.regadorMelhorado = regadorSalvo;
+            
+            Casa.bau = bauSalvo;
+
+Casa.diario = diarioSalvo;
         }
     }
 }
