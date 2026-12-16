@@ -27,7 +27,7 @@
       mouseTransparent="true"
       maxWidth="160"
       maxHeight="-Infinity"
-      spacing="4"
+      spacing="0"
       style="-fx-background-color: rgba(24,19,40,0.96);
              -fx-border-color: #8d76aa;
              -fx-border-width: 2;
@@ -78,7 +78,7 @@
 
         <Label text="Fazenda Herdada"
                style="-fx-font-family: Georgia;
-                      -fx-font-size: 32px;
+                      -fx-font-size: 22px;
                       -fx-text-fill: #f5d497;"/>
 
         <Label fx:id="estadoFazenda"
@@ -107,7 +107,7 @@
               -fx-padding: 10 20;">
 
     <StackPane.margin>
-        <Insets bottom="25"/>
+        <Insets bottom="35"/>
     </StackPane.margin>
 
 </Label>
@@ -264,7 +264,7 @@
                 style="-fx-base: #49385f;
                        -fx-text-fill: #fff0d6;
                        -fx-font-size: 15px;
-                       -fx-padding: 8 20;"/>
+                       -fx-padding: 3 12;"/>
 
     </VBox>
 
