@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.mycompany.jogotlp2.Controller.UpgradesController"
+      alignment="CENTER"
+      spacing="16"
+
+      style="-fx-background-color: #171323;
+             -fx-base: #493658;
+             -fx-font-size: 16px;">
+
+    <Label text="Melhorias permanentes"
+
+           style="-fx-text-fill: #f5d28b;
+                  -fx-font-family: Georgia;
+                  -fx-font-size: 32px;"/>
+
+    <HBox alignment="CENTER"
+          spacing="10">
+
+        <TextField fx:id="nome"
+
+                   promptText="Nome do jogador"
+
+                   onAction="#carregar"/>
+
+        <Button text="Carregar perfil"
+
+                onAction="#carregar"
+
+                style="-fx-cursor: hand;"/>
+
+    </HBox>
+
+    <Label fx:id="saldo"
+
+           text="Use o mesmo nome do ranking."
+
+           style="-fx-text-fill: #f5d28b;
+                  -fx-font-size: 20px;"/>
+
+    <VBox fx:id="lista"
+
+          alignment="CENTER"
+
+          spacing="8"/>
+
+    <Label fx:id="aviso"
+
+           text="Os bônus valem a partir da próxima partida."
+
+           style="-fx-text-fill: #d8c5a2;"/>
+
+    <HBox alignment="CENTER"
+          spacing="12">
+
+        <Button text="Voltar ao menu"
+
+                onAction="#voltar"
+
+                style="-fx-padding: 12 25 12 25;
+                       -fx-cursor: hand;"/>
+
+        <Button fx:id="jogar"
+
+                text="Iniciar partida"
+
+                disable="true"
+
+                onAction="#iniciar"
+
+                style="-fx-padding: 12 25 12 25;
+                       -fx-cursor: hand;"/>
+
+    </HBox>
+
+</VBox>

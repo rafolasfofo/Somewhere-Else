@@ -1,5 +1,10 @@
 package com.mycompany.jogotlp2.Controller;
 
+import Model.Partida;
+import DAO.PartidaDAO;
+import javafx.scene.control.TextInputDialog;
+import javafx.stage.Stage;
+import javafx.stage.Modality;
 import Model.Casa;
 import Model.Salvamento;
 import Model.Celeiro;
@@ -34,6 +39,10 @@ import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
 import javafx.scene.control.Label;
+import javafx.scene.Scene;
+import javafx.scene.control.ScrollPane;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 
 public class FazendaController {
 
@@ -2405,71 +2414,135 @@ if (local == 'V') {
 private void abrirInventario() {
 
     teclas.clear();
-
     caminhando = false;
-
-    limparAcoes();
-
     interacaoAberta = true;
-
     avisoInteracao.setVisible(false);
 
-    tituloInteracao.setText(
-            "Inventário · Dia " + Tempo.getDiaAtual()
+    Stage janela = new Stage();
+
+    janela.setTitle("Somewhere Else - Inventário");
+    janela.initOwner(fazenda.getScene().getWindow());
+    janela.initModality(Modality.WINDOW_MODAL);
+    janela.setResizable(false);
+
+    Label titulo = new Label("Inventário");
+
+    titulo.setStyle(
+        "-fx-text-fill: #f5d28b;"
+        + "-fx-font-size: 28px;"
+        + "-fx-font-family: Georgia;"
+        + "-fx-font-weight: bold;"
     );
 
-    descricaoInteracao.setText(
+    Label itens = new Label(Inventario.descricao());
 
-            Inventario.descricao()
-
-            + "\n\n-------------------------"
-
-            + "\n\nPROPRIEDADE"
-
-            + "\nEstruturas restauradas: "
-
-            + Fazenda.quantidadeRestauradas()
-
-            + " / "
-
-            + Estrutura.values().length
-
-            + "\n\nAGRICULTURA"
-
-            + "\nCanteiros ocupados: "
-
-            + Fazenda.getCanteirosOcupados()
-
-            + " / "
-
-            + Fazenda.getTotalCanteiros()
-
-            + "\nProntos para colher: "
-
-            + Fazenda.getCanteirosProntos()
-
-            + "\nColheitas realizadas: "
-
-            + Fazenda.getTotalColheitas()
-
-            + "\nAlimentos produzidos: "
-
-            + Fazenda.getAlimentosProduzidos()
-
-            + "\n\nCOMÉRCIO"
-
-            + "\nAlimentos vendidos: "
-
-            + Comercio.getAlimentosVendidos()
-
-            + "\nFaturamento: "
-
-            + Comercio.getFaturamentoTotal()
-
-            + " moedas"
+    itens.setStyle(
+        "-fx-text-fill: #eeeeee;"
+        + "-fx-font-size: 16px;"
     );
 
-    painelInteracao.setVisible(true);
+    itens.setWrapText(true);
+
+    Label estatisticas = new Label(
+            "Dia: " + Tempo.getDiaAtual()
++ " / " + Partida.DIAS
+
++ "\n\nPontuação: "
++ Partida.pontos()
+
++ "\n\n"
++
+        "Estruturas restauradas: "
+        + Fazenda.quantidadeRestauradas()
+        + " / " + Estrutura.values().length
+        + "\n\nCanteiros prontos: "
+        + Fazenda.getCanteirosProntos()
+        + "\n\nTotal de colheitas: "
+        + Fazenda.getTotalColheitas()
+        + "\n\nAlimentos produzidos: "
+        + Fazenda.getAlimentosProduzidos()
+    );
+
+    estatisticas.setStyle(
+        "-fx-text-fill: #d8c5a2;"
+        + "-fx-font-size: 15px;"
+    );
+
+    VBox conteudo = new VBox(20);
+
+    conteudo.setPadding(new Insets(15));
+
+    conteudo.setStyle(
+        "-fx-background-color: #211c30;"
+    );
+
+    conteudo.getChildren().addAll(
+        itens,
+        estatisticas
+    );
+
+    ScrollPane rolagem = new ScrollPane(conteudo);
+
+    rolagem.setFitToWidth(true);
+    rolagem.setPrefHeight(350);
+
+    rolagem.setStyle(
+        "-fx-background: #211c30;"
+        + "-fx-background-color: #211c30;"
+        + "-fx-border-color: #806695;"
+    );
+
+    Button fechar = new Button("Fechar");
+
+    fechar.setStyle(
+        "-fx-background-color: #493658;"
+        + "-fx-text-fill: #f5d28b;"
+        + "-fx-font-size: 16px;"
+        + "-fx-padding: 10 35 10 35;"
+        + "-fx-cursor: hand;"
+    );
+
+    fechar.setOnAction(e -> janela.close());
+
+    VBox raiz = new VBox(20);
+
+    raiz.setAlignment(Pos.CENTER);
+    raiz.setPadding(new Insets(25));
+
+    raiz.setStyle(
+        "-fx-background-color: #171323;"
+        + "-fx-border-color: #a58abb;"
+        + "-fx-border-width: 2;"
+    );
+
+    raiz.getChildren().addAll(
+        titulo,
+        rolagem,
+        fechar
+    );
+
+    Scene cena = new Scene(raiz, 420, 530);
+
+    cena.setOnKeyPressed(e -> {
+
+        if (e.getCode() == KeyCode.ESCAPE
+                || e.getCode() == KeyCode.I) {
+
+            janela.close();
+        }
+    });
+
+    janela.setScene(cena);
+
+    try {
+        janela.showAndWait();
+
+    } finally {
+
+        interacaoAberta = false;
+        teclas.clear();
+        fazenda.requestFocus();
+    }
 }
 
 // PREPARAR BOTÃO DE AÇÃO
@@ -3852,6 +3925,13 @@ private void confirmarDescanso() {
 
         return;
     }
+    
+    if (Tempo.getDiaAtual() >= Partida.DIAS) {
+
+    finalizarPartida();
+
+    return;
+}
 
     Alert alerta = new Alert(
             Alert.AlertType.CONFIRMATION
@@ -4655,4 +4735,117 @@ private void voltarVila() throws IOException {
 
     App.setRoot("vila");
 }
+
+// FINALIZAR PARTIDA
+
+private void finalizarPartida() {
+
+    teclas.clear();
+
+    caminhando = false;
+
+    TextInputDialog janela =
+        new TextInputDialog(Partida.jogador);
+
+if (!Partida.jogador.isEmpty()) {
+
+    janela.getEditor().setEditable(false);
+}
+
+    janela.initOwner(
+            fazenda.getScene().getWindow()
+    );
+
+    janela.setTitle("Fim da partida");
+
+    janela.setHeaderText(
+            "Uma semana na fazenda chegou ao fim!"
+    );
+
+    janela.setContentText(
+            Partida.resumo()
+           + "\n\nJogador:"
+    );
+
+    String nome = janela.showAndWait()
+            .orElse("")
+            .trim();
+
+    if (nome.isEmpty()) {
+
+        return;
+    }
+
+    if (nome.length() > 40) {
+
+        new Alert(
+                Alert.AlertType.WARNING,
+                "Utilize um nome com até 40 caracteres."
+        ).showAndWait();
+
+        return;
+    }
+
+    try {
+
+        Salvamento.salvar();
+
+        boolean registrado = PartidaDAO.finalizar(
+                nome,
+                Partida.codigo,
+                Partida.pontos()
+        );
+
+        Alert resultado = new Alert(
+                Alert.AlertType.INFORMATION
+        );
+
+        resultado.setTitle("Resultado");
+
+        resultado.setHeaderText(
+                "Partida finalizada!"
+        );
+
+        if (registrado) {
+
+            resultado.setContentText(
+                    "Jogador: " + nome
+                    + "\n\n"
+                    + Partida.resumo()
+                    + "\n\nResultado salvo com sucesso!"
+            );
+
+        } else {
+
+            resultado.setContentText(
+                    "Esta partida já foi registrada."
+            );
+        }
+
+        Salvamento.arquivarFinalizada();
+
+resultado.showAndWait();
+
+App.setRoot("primary");
+
+    } catch (Exception e) {
+
+        e.printStackTrace();
+
+        Alert erro = new Alert(
+                Alert.AlertType.ERROR
+        );
+
+        erro.setTitle("Erro");
+
+        erro.setHeaderText(
+                "Não foi possível finalizar a partida."
+        );
+
+        erro.setContentText(e.getMessage());
+
+        erro.showAndWait();
+    }
+}
+
 }

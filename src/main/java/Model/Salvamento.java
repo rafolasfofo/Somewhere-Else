@@ -11,6 +11,23 @@ public final class Salvamento {
             ".somewhere-else",
             "partida.dat"
     );
+    
+    // ARQUIVAR PARTIDA FINALIZADA
+
+public static void arquivarFinalizada()
+        throws IOException {
+
+    Files.move(
+
+        ARQ,
+
+        ARQ.resolveSibling(
+            "ultima-finalizada.dat"
+        ),
+
+        StandardCopyOption.REPLACE_EXISTING
+    );
+}
 
     private Salvamento() {
     }
@@ -36,7 +53,11 @@ public final class Salvamento {
 
             // VERSÃO DO SALVAMENTO
 
-            s.writeUTF("SE1");
+            s.writeUTF("SE3");
+
+s.writeUTF(Partida.codigo.toString());
+
+s.writeUTF(Partida.jogador);
 
             // DIA ATUAL
 
@@ -163,14 +184,26 @@ s.writeUTF(Casa.diario);
                 new DataInputStream(
                         Files.newInputStream(ARQ))) {
 
-            if (!s.readUTF().equals("SE1")) {
+           String versao = s.readUTF();
 
-                throw new IOException(
-                        "Versão incompatível."
-                );
-            }
+if (!versao.equals("SE1")
+        && !versao.equals("SE2")
+        && !versao.equals("SE3")) {
 
-            int dia = s.readInt();
+    throw new IOException(
+            "Versão incompatível."
+    );
+}
+
+java.util.UUID codigo = !versao.equals("SE1")
+        ? java.util.UUID.fromString(s.readUTF())
+        : java.util.UUID.randomUUID();
+
+String jogador = versao.equals("SE3")
+        ? s.readUTF()
+        : "";
+
+int dia = s.readInt();
 
             // INVENTÁRIO
 
@@ -318,6 +351,8 @@ if (valorRegador > 1
             // APLICAR DADOS CARREGADOS
 
             Tempo.diaAtual = dia;
+            Partida.codigo = codigo;
+            Partida.jogador = jogador;
 
             Inventario.limpar();
 

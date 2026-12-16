@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.mycompany.jogotlp2.Controller.CreditosController"
+      alignment="CENTER"
+      spacing="18"
+      style="-fx-background-color: #100e19;">
+
+    <Label text="Somewhere Else"
+           style="-fx-font-family: Georgia;
+                  -fx-font-size: 48px;
+                  -fx-text-fill: #f5d28b;"/>
+
+    <Label text="CRÉDITOS"
+           style="-fx-font-size: 22px;
+                  -fx-text-fill: #b69acb;"/>
+
+    <VBox alignment="CENTER"
+          spacing="12"
+          maxWidth="550"
+          style="-fx-background-color: #1d172b;
+                 -fx-border-color: #806695;
+                 -fx-border-width: 2;
+                 -fx-padding: 25;">
+
+        <Label text="Desenvolvimento"
+               style="-fx-font-size: 22px;
+                      -fx-text-fill: #f5d28b;"/>
+
+        <Label text="Emanuelle Moreli Godoy"
+               style="-fx-font-size: 18px;
+                      -fx-text-fill: white;"/>
+
+        <Label text="Rafael Gomes Garcia"
+               style="-fx-font-size: 18px;
+                      -fx-text-fill: white;"/>
+
+        <Separator/>
+
+        <Label text="Disciplina"
+               style="-fx-font-size: 22px;
+                      -fx-text-fill: #f5d28b;"/>
+
+        <Label text="Tópicos em linguagem de programação 2"
+               style="-fx-font-size: 17px;
+                      -fx-text-fill: white;"/>
+
+        <Separator/>
+
+        <Label text="Tecnologias utilizadas"
+               style="-fx-font-size: 22px;
+                      -fx-text-fill: #f5d28b;"/>
+
+        <Label text="Java • JavaFX • FXML"
+               style="-fx-font-size: 16px;
+                      -fx-text-fill: white;"/>
+
+        <Label text="PostgreSQL • JDBC • Maven"
+               style="-fx-font-size: 16px;
+                      -fx-text-fill: white;"/>
+
+    </VBox>
+
+    <Label text="Obrigado por jogar!"
+           style="-fx-font-family: Georgia;
+                  -fx-font-size: 18px;
+                  -fx-text-fill: #d8c5a2;"/>
+
+    <Button text="Voltar ao menu"
+            onAction="#voltar"
+            style="-fx-background-color: #493658;
+                   -fx-text-fill: #f5d28b;
+                   -fx-font-size: 16px;
+                   -fx-padding: 12 35 12 35;
+                   -fx-cursor: hand;"/>
+
+</VBox>
